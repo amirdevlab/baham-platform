@@ -3,20 +3,21 @@
 
 ## 1. Overview
 
-The Accounts module is responsible for user registration, authentication, account management, role management, and access control in the BaHam platform.
+The Accounts module manages user registration, authentication, account lifecycle, role management, user dashboards, and access control in the BaHam platform.
 
-The module must support multiple roles for a single user account while keeping personal information centralized.
+The module must support multiple roles for a single user account while maintaining a centralized identity and separate role-specific information.
 
 ### Main Design Principles
 
 - Each person has only one user account.
 - A single account can have multiple roles.
-- Users can add new roles after registration.
+- Users can add new roles at any time after registration.
 - Role-specific information is stored separately from general account information.
 - Beneficiary families do not have accounts or roles in the platform.
 - Staff access is separate from public user roles.
 - Technical administration is separate from operational staff management.
-- Access to sensitive operations must be controlled and logged.
+- Important administrative actions must be logged.
+- Financial and legally necessary records must remain reliable even when a user deletes their account.
 
 ---
 
@@ -37,6 +38,7 @@ Capabilities:
 - Track the progress of individual donations.
 - View completed donation reports.
 - View personal donation statistics.
+- Receive donation-related notifications.
 
 #### Volunteer
 
@@ -74,7 +76,7 @@ Capabilities:
 - View the published organization profile after approval.
 - Submit correction requests when necessary.
 
-Organization information must be reviewed before publication.
+Organization information must be reviewed by staff before publication.
 
 ### 2.2 Internal Administrative Access
 
@@ -147,24 +149,32 @@ The system must not require separate accounts for different roles.
 
 ### 4.2 Adding Roles
 
-Users can request or activate additional roles at any time from their personal dashboard.
+Users can add new roles at any time from their personal dashboard.
 
 The process is:
 
 1. The user selects a new role.
 2. The system requests any role-specific information.
 3. The user submits the required information.
-4. The role is activated immediately or remains pending review, depending on its approval requirements.
+4. The role becomes available according to its activation requirements.
 
-### 4.3 Role Status
+### 4.3 Role Activation and Approval
 
-Roles that require review must support the following statuses:
+Public roles do not require a separate staff approval process merely to be added to an account.
 
-- Active
-- Pending Review
-- Rejected
+Initial activation rules:
 
-The exact approval rules for each role must be finalized before implementation.
+- Donor: can be activated by the user without staff approval.
+- Volunteer: can be activated after the user completes the required volunteer information.
+- Organization Representative: the user can register the organization and submit its information without staff approval of the role itself.
+
+Important distinction:
+
+Organization registration and publication are separate from role activation.
+
+An organization profile must be reviewed by staff before it is publicly published.
+
+The staff member can approve, reject, or request corrections to organization information.
 
 ### 4.4 Role-Specific Information
 
@@ -201,6 +211,7 @@ All users have access to:
 - Notifications.
 - Personal performance reports.
 - Account settings.
+- Account deletion request.
 - Secure logout.
 
 ### 5.3 Donor Features
@@ -387,7 +398,60 @@ Audit records should identify the actor, action, affected record, and timestamp.
 
 ---
 
-## 9. Future Extensibility
+## 9. Account Deletion and Data Retention
+
+### 9.1 User-Initiated Account Deletion
+
+Users must be able to request deletion of their own accounts.
+
+The deletion process must include:
+
+1. The user initiates an account deletion request.
+2. The system displays a clear warning about the consequences.
+3. The user confirms the request.
+4. The account is disabled and can no longer be used for authentication.
+5. Personal information eligible for deletion is deleted or anonymized.
+6. Financial and legally necessary records are retained when required.
+
+### 9.2 Financial Record Preservation
+
+Deleting an account must not destroy essential financial and accounting records.
+
+Examples of records that may need to be retained:
+
+- Confirmed donation transactions.
+- Payment references.
+- Accounting records.
+- Financial reports.
+- Required audit records.
+
+Retained records must not unnecessarily expose the identity of the deleted user.
+
+### 9.3 Anonymization
+
+Where retention is necessary, personal identifiers should be removed or replaced with anonymized references whenever legally and operationally appropriate.
+
+The system must preserve the integrity of financial records while minimizing retained personal information.
+
+### 9.4 Related Records
+
+Account deletion must be handled carefully when the account is associated with:
+
+- Donations.
+- Volunteer participation.
+- Organization representation.
+- Published content.
+- Audit logs.
+
+Related records must follow the appropriate retention, ownership, and anonymization rules.
+
+Permanent deletion must not break financial reports, historical statistics, or required audit trails.
+
+Detailed retention periods and legal requirements must be determined before implementation.
+
+---
+
+## 10. Future Extensibility
 
 The module should support future requirements without requiring major architectural changes.
 
@@ -404,20 +468,6 @@ These features do not all need to be implemented in the first release.
 
 ---
 
-## 10. Open Decisions
-
-The following decisions remain unresolved and must be clarified before implementation:
-
-1. Whether staff members can approve or reject user role requests.
-2. Whether users can permanently delete their accounts or only deactivate them.
-3. Detailed approval requirements for each public role.
-4. Whether one representative can manage multiple organizations.
-5. Account recovery and phone number change procedures.
-
-These decisions should be finalized during detailed requirements analysis and database design.
-
----
-
 ## 11. Current Module Status
 
 | Area | Status |
@@ -426,11 +476,16 @@ These decisions should be finalized during detailed requirements analysis and da
 | Public user roles | Defined |
 | Multiple roles per account | Defined |
 | Registration flow | Initially defined |
+| Role activation rules | Defined |
+| Organization publication approval | Defined |
 | Unified user dashboard | Defined |
 | Staff dashboard | Defined |
 | Technical administration separation | Defined |
 | User account permissions | Defined |
+| Account deletion policy | Defined |
+| Financial record preservation | Defined |
 | Audit logging requirements | Defined |
 | Detailed database schema | Pending |
 | API design | Pending |
+| Detailed retention periods | Pending |
 | Implementation | Pending |
