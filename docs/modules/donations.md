@@ -1,548 +1,875 @@
-# Donations Module --- Requirements Analysis
+# Donations Module — Requirements Analysis
 
 ## Document Status
 
-**Status:** Initial Requirements Analysis\
-**Module:** Donations\
-**Document Type:** Business Requirements\
-**Implementation Status:** Not specified in this document
+- **Status:** Project Owner Reviewed — Requirements Baseline
+- **Module:** Donations
+- **Document Type:** Business Requirements
+- **Implementation Status:** Not Started
+- **Architecture:** Modular Monolith
 
-------------------------------------------------------------------------
+---
 
 ## 1. Introduction and Purpose
 
-The Donations module manages financial donations made to BaHam and
-provides donors with transparent, payment-specific information about how
-their contributions are consumed.
+The Donations module manages the complete lifecycle of financial donations made to BaHam, from payment confirmation to the allocation of donated funds to charitable expenses.
 
-All successful donations are deposited into a central organizational
-account. When BaHam makes a charitable purchase or incurs an eligible
-expense, an authorized staff member records that expense. The system
-then allocates the expense across eligible donations according to a
-chronological First-In, First-Out (FIFO) rule.
+Its primary objectives are:
 
-The module must allow each donor to see the portion of each individual
-payment that has been used, the remaining balance, and the reasons for
-the recorded expenses. A donor must not see the total amount of an
-expense or the portions attributed to other donors.
+- Recording and tracking successful financial donations.
+- Maintaining an independent record for every successful payment.
+- Automatically allocating eligible donations to recorded expenses using a chronological First-In, First-Out (FIFO) rule.
+- Providing donors with transparent, payment-specific information about how their contributions are consumed.
+- Maintaining accurate, traceable financial records.
+- Providing aggregated financial information to the Reports and Transparency module.
 
-The Donations module is the owner of financial donation records, expense
-allocation, donation progress, and donor-specific consumption details.
-It is one business module within the platform's Modular Monolith
-architecture; donation tracking is part of this module and is not a
-separate module.
+Successful donations are received into a central organizational account. The system maintains a logical record of each donation and determines how recorded expenses are attributed to individual donation payments.
+
+The allocation performed by the system is an accounting and transparency mechanism. It does not mean that each donor's money is physically held in a separate account or transferred independently to a specific beneficiary.
+
+The Donations module is the single owner of:
+
+- Financial donation records.
+- Payment confirmation records.
+- Expense records.
+- Donation-to-expense allocations.
+- Donation consumption calculations.
+- Donor-specific consumption details.
+- Donation-related completion events.
+
+Donation tracking is part of this module and is not a separate business module.
 
 ## 2. Module Actors
 
 ### 2.1 Donor
 
-A donor is a registered platform user who makes one or more financial
-donations.
+A donor is a registered platform user who makes one or more financial donations.
 
 The donor can:
 
--   Make a donation through the external payment gateway.
--   View each successful payment separately in their personal dashboard.
--   View the consumption percentage and remaining amount for each
-    payment.
--   View the expense branches attributed to each payment.
--   Receive a completion notification when an individual payment is
-    fully consumed for the first time.
+- Make a financial donation through the external payment gateway.
+- View each successful payment separately in their personal dashboard.
+- View the amount consumed from each payment.
+- View the remaining amount and consumption percentage.
+- View the expense portions attributed to their individual payments.
+- Receive a notification when an individual payment is fully consumed for the first time.
+
+A donor must not be able to access another donor's payment or allocation information.
 
 ### 2.2 BaHam Staff Member
 
-An authorized staff member manages expense reports.
+An authorized staff member manages expense records and related financial operations.
 
 The staff member can:
 
--   Record an expense using its amount, reason, actual purchase date,
-    and actual purchase time.
--   Edit an existing expense report.
--   Delete an existing expense report.
--   Correct the purchase date or time when necessary.
--   View validation warnings when an expense cannot be fully covered by
-    eligible donations or when its purchase timestamp conflicts with
-    another expense.
+- Record a charitable expense.
+- View expense records and their allocation details.
+- Correct an expense when necessary.
+- Void an incorrect or invalid expense while preserving its history.
+- Record the actual purchase date and time.
+- View allocation results and funding-coverage warnings.
+- View the history of financial changes.
+- Record the funding source or explanation for any amount not covered by eligible donations.
 
-The staff member is responsible for recording purchases in chronological
-order whenever possible, starting with the earliest purchases. The
-system must nevertheless determine allocation order from the actual
-purchase date and time, not from the order in which reports were
-entered.
+Only staff members with the appropriate Donations management permissions may perform these actions.
+
+Initially, one staff member may handle these operations. The design must support multiple staff members and granular permissions in the future.
 
 ### 2.3 External Payment Gateway
 
-Donation payments are processed outside the BaHam website through an
-external payment gateway.
+Donation payments are processed outside the BaHam website through an external payment gateway.
 
-The Donations module uses the payment outcome returned by the payment
-process. Only confirmed successful payments are included in donation
-tracking and the FIFO queue.
+The Donations module must use a verified payment outcome rather than relying solely on the donor's browser redirection or a client-side success message.
+
+Only confirmed successful payments enter the donation allocation queue.
+
+The module must also recognize payment reversals or confirmed payment cancellations after an initially successful transaction, while preserving the original payment record and its history.
+
+Detailed gateway integration protocols are outside the scope of this business requirements document.
 
 ### 2.4 Beneficiary Families
 
-Beneficiary families are recipients of charitable support. They do not
-have platform accounts or direct roles in this module. Their identities
-and personal information must not be disclosed to donors.
+Beneficiary families are recipients of charitable support.
+
+They:
+
+- Do not have platform accounts.
+- Do not have direct roles in the Donations module.
+- Do not interact directly with the platform through this module.
+
+Their identities and personal information must not be disclosed to donors.
+
+---
 
 ## 3. Main Features
 
-### 3.1 Successful Donation Records
+### 3.1 Donation Initiation and Payment Records
 
--   A donation is included in tracking only after its payment is
-    confirmed successful.
--   Pending, failed, or cancelled payments are excluded from the
-    allocation queue.
--   Each successful payment is an independent donation record, even when
-    multiple payments belong to the same donor.
--   All successful donations participate in one shared allocation queue.
--   Donors do not select or reserve a specific expense category or
-    purpose for a donation.
--   The organization receives donations into a central account.
-    Allocation in the platform determines how recorded expenses are
-    attributed to individual donation records.
+A registered donor can initiate a financial donation through the BaHam website.
 
-### 3.2 Expense Reporting
+The initial release requires the donor to be authenticated before making a donation.
+
+The donation process includes:
+
+1. The donor selects the desired donation amount.
+2. The system creates a payment attempt.
+3. The donor is redirected to the external payment gateway.
+4. The payment gateway processes the transaction.
+5. The system verifies the payment result.
+6. If the payment is confirmed successful, the system creates or finalizes the corresponding successful donation record.
+7. The successful payment becomes eligible for the donation allocation queue.
+
+Each successful payment must have an independent donation record, even when multiple payments belong to the same donor.
+
+The system must prevent duplicate successful donation records when the payment gateway sends the same successful transaction result more than once.
+
+A unique gateway transaction reference must be used to identify and prevent duplicate payment registration.
+
+#### Payment States
+
+| State | Description |
+|---|---|
+| Pending | The payment result has not yet been confirmed. |
+| Successful | The payment has been verified as successful. |
+| Failed | The payment was unsuccessful. |
+| Cancelled | The payment attempt was cancelled before successful completion. |
+| Reversed | A previously successful payment was subsequently reversed or invalidated. |
+| Refunded | A confirmed refund has been recorded, if refund functionality is introduced. |
+
+Only successful payments are eligible for allocation.
+
+A payment that is reversed after initially being successful must no longer be treated as an available source of donation funds. Any affected allocations must be reviewed and recalculated according to the rules in this document.
+
+A complete donor refund workflow is not part of the initial release.
+
+### 3.2 Donation Pool and Financial Balances
+
+All eligible, unrestricted successful donations participate in one shared logical donation pool.
+
+The organization receives donations into its central account. The system maintains individual payment records and uses them to determine how expenses are attributed.
+
+The initial release does not allow donors to reserve or restrict their donations for specific expense categories or individual beneficiaries.
+
+Each donation record must maintain the following information:
+
+- Unique donation/payment identifier.
+- Donor account reference.
+- Original payment amount.
+- Payment confirmation date and time.
+- Gateway transaction reference.
+- Payment status.
+- Allocated amount.
+- Remaining allocatable amount.
+- Consumption percentage.
+- Relevant payment and allocation history.
+
+The following values are calculated for each successful payment:
+
+- **Original Amount:** The amount of the confirmed successful payment.
+- **Consumed Amount:** The total amount allocated from that payment to valid expenses.
+- **Remaining Amount:** The original amount minus the consumed amount.
+- **Consumption Percentage:** The proportion of the original amount that has been allocated.
+
+The system must not allow the remaining allocatable balance of a donation to become negative.
+
+The financial records must remain traceable. Displayed balances and percentages are calculated from the underlying payment and allocation records; they must not be treated as independent financial records.
+
+### 3.3 Expense Reporting
 
 An authorized staff member records each charitable purchase or expense.
 
-The expense form contains only these business fields:
+The expense form contains the following business information:
 
-  -----------------------------------------------------------------------
-  Field                               Description
-  ----------------------------------- -----------------------------------
-  Amount                              Total amount of the purchase or
-                                      expense.
+| Field | Requirement | Description |
+|---|---|---|
+| Title | Required | A short title describing the expense. |
+| Amount | Required | The total amount of the purchase or expense. |
+| Donor-visible Description | Required | An explanation of the expense suitable for display to donors. |
+| Internal Staff Note | Optional | Private information intended only for authorized staff. |
+| Purchase Date | Required | The actual date on which the purchase or expense occurred. |
+| Purchase Time | Required | The actual time at which the purchase or expense occurred. |
+| Supporting Image or Document | Optional | A supporting image or document, if provided. |
 
-  Reason                              Free-text explanation of why the
-                                      expense was made.
+The system must separately record:
 
-  Purchase Date                       The actual date on which the
-                                      purchase or expense occurred.
+- The actual purchase date and time.
+- The date and time when the expense report was entered into the platform.
+- The staff member who created the report.
 
-  Purchase Time                       The actual time at which the
-                                      purchase or expense occurred.
-  -----------------------------------------------------------------------
+The actual purchase date and time determine the expense's chronological position for allocation.
 
-The date and time when the report is entered into the website are
-separate system-recording information. They must not determine
-allocation order.
+The report-entry timestamp must not replace the actual purchase timestamp.
 
-The initial expense form does not require an expense category, invoice
-image, receipt attachment, or other supporting file.
+The donor-visible description must not contain beneficiary identities, personal information, or other confidential details.
 
-### 3.3 Automatic Expense Allocation
+The internal staff note must never be displayed to donors.
 
-The system allocates each recorded expense automatically across eligible
-successful donations.
+### 3.4 Automatic Expense Allocation
 
--   Allocation follows FIFO based on the successful payment timestamp of
-    each individual donation.
--   Each payment is treated as a separate queue entry, including
-    multiple payments made by the same donor.
--   The oldest eligible payment is consumed first.
--   If an expense exceeds the remaining amount of one payment, the
-    remainder is allocated to the next eligible payment.
--   One expense may therefore create allocation branches for multiple
-    donors.
--   A donor sees only the amount attributed to their own payment, not
-    the total expense amount or the amounts attributed to other donors.
+The system automatically allocates eligible donations to recorded expenses using the First-In, First-Out (FIFO) method.
 
-### 3.4 Donation Progress Tracking
+FIFO means that older eligible donations are consumed before newer eligible donations.
+
+Allocation rules:
+
+- Every successful payment is an independent allocation entry.
+- The queue is shared across all donors.
+- The oldest eligible donation with a remaining balance is consumed first.
+- If an expense exceeds the remaining amount of one donation, the remaining expense amount is allocated to subsequent eligible donations.
+- One expense may be allocated across multiple donation payments.
+- One donation may contribute to multiple expenses.
+- Staff members cannot manually choose which donor's payment funds an expense.
+- Donor-selected expense categories or purposes do not affect allocation priority in the initial release.
+
+For each allocation, the system must preserve:
+
+- The related expense.
+- The related donation payment.
+- The amount allocated.
+- The allocation history and relevant timestamps.
+
+A donor can see only the amount attributed to their own individual payment.
+
+The donor must not see the total expense amount or the portions attributed to other donors.
+
+### 3.5 Expense Funding Coverage
+
+The system must distinguish between the existence of an expense and the amount of that expense covered by eligible donations.
+
+A real expense may already have occurred even when the eligible donation pool does not contain enough funds to cover it.
+
+Therefore, the system must not reject or erase an actual expense merely because eligible donation funds are insufficient.
+
+Each expense has a donation-funding coverage state:
+
+| State | Description |
+|---|---|
+| Fully Funded | The entire expense amount is covered by eligible donations. |
+| Partially Funded | Only part of the expense amount is covered by eligible donations. |
+| Unfunded | No part of the expense amount is covered by eligible donations. |
+
+These states describe donation-funding coverage. They do not independently indicate whether the real-world expense has been paid or remains unpaid.
+
+When an expense is partially funded or unfunded, the uncovered amount must be identifiable.
+
+The staff member must be able to record the source or explanation of the uncovered amount, such as:
+
+- Other organizational funds.
+- Another external funding source.
+- A funding source that has not yet been identified.
+
+The system must not silently use donations received after the actual purchase timestamp to cover an earlier expense.
+
+The uncovered amount must remain visible to authorized staff until its funding explanation or source is recorded.
+
+### 3.6 Donation Progress Tracking
 
 For every successful payment, the system calculates and displays:
 
--   Original payment amount.
--   Amount consumed.
--   Remaining amount.
--   Consumption percentage.
--   Expense branches attributed to that payment.
+- Original payment amount.
+- Allocated amount.
+- Remaining amount.
+- Consumption percentage.
+- Individual expense portions attributed to that payment.
 
-Each successful payment has its own independent progress. Payments made
-by the same donor must not be combined into one tracking record.
+Each payment has independent progress.
 
-### 3.5 Completion Notifications
+Multiple payments made by the same donor must not be combined into one tracking record.
 
-When an individual payment reaches 100% consumption for the first time,
-the donor receives:
+The progress state is derived from the calculated allocation:
 
--   An in-site notification.
--   A notification visible in the user's dashboard/panel.
--   An SMS notification.
+- Not Yet Consumed.
+- Partially Consumed.
+- Fully Consumed.
 
-The completion notification is sent only once per payment. If a later
-expense correction causes the percentage to fall below 100% and a
-subsequent recalculation returns it to 100%, the system must not send
-another completion notification for that payment.
+A payment is considered fully consumed when its remaining allocatable amount reaches zero and its consumption reaches 100%.
 
-Expense edits, deletions, and recalculations do not independently
-trigger notifications to donors.
+### 3.7 Completion Notifications
+
+When an individual successful payment reaches 100% consumption for the first time, the donor becomes eligible to receive a completion notification.
+
+Notification channels:
+
+- In-site notification.
+- Notification visible in the user's account dashboard.
+- SMS notification, subject to the platform's notification settings and the donor's applicable preferences.
+
+The completion notification must be sent only once per payment.
+
+If a later correction or recalculation causes the consumption percentage to fall below 100%, and a subsequent calculation returns it to 100%, the system must not send another completion notification for that payment.
+
+The first-ever transition to 100% consumption is the relevant business event, regardless of whether it results from a newly recorded expense or a valid recalculation.
+
+Other expense edits and recalculations must not independently generate notifications.
+
+The system must retain the record of whether a completion notification has already been issued.
+
+---
 
 ## 4. User Workflow
 
-1.  The donor initiates a donation on the BaHam website.
-2.  The payment is processed through the external payment gateway.
-3.  After the payment is confirmed successful, the payment is recorded
-    and associated with the donor.
-4.  The successful payment enters the shared FIFO queue using its
-    successful payment date and time.
-5.  The donor can view that payment as a separate item in their personal
-    dashboard.
-6.  As eligible expenses are recorded and allocated, the payment's
-    consumed amount, remaining amount, percentage, and expense branches
-    are updated.
-7.  When the payment first reaches 100% consumption, the donor receives
-    the completion notifications described in Section 3.5.
+1. The donor logs in to the BaHam platform.
+2. The donor selects a donation amount.
+3. The system creates a payment attempt.
+4. The donor completes the payment through the external gateway.
+5. The system verifies the payment result.
+6. If successful, the payment is recorded as an independent donation.
+7. The successful payment enters the shared FIFO allocation queue.
+8. The donor can view the payment as a separate item in the personal dashboard.
+9. As eligible expenses are recorded, the system allocates donation amounts automatically.
+10. The donor can view the consumption percentage, consumed amount, remaining amount, and their own expense portions.
+11. When the payment reaches 100% consumption for the first time, the completion notification process is triggered.
+
+---
 
 ## 5. Staff Workflow
 
 ### 5.1 Recording an Expense
 
-1.  The staff member enters the expense amount.
-2.  The staff member enters a free-text reason.
-3.  The staff member enters the actual purchase date and time.
-4.  The system checks whether the expense can be fully covered by
-    successful donations made before the purchase timestamp.
-5.  If sufficient eligible donation balance exists and the purchase
-    timestamp is valid, the report is recorded and the expense is
-    allocated automatically.
-6.  If the eligible balance is insufficient, the system displays a
-    warning and does not record the expense.
-7.  If another expense already has the same purchase date and time, the
-    system displays a warning and asks the staff member to enter a
-    different purchase time.
+1. The staff member opens the Donations management section.
+2. The staff member enters the expense title.
+3. The staff member enters the total expense amount.
+4. The staff member enters the donor-visible description.
+5. The staff member optionally enters an internal note.
+6. The staff member enters the actual purchase date and time.
+7. The staff member optionally attaches a supporting image or document.
+8. The system checks the expense timestamp and eligible donation balances.
+9. The system records the expense and automatically calculates its allocation.
+10. The system displays the donation-funding coverage state.
+11. If the expense is partially funded or unfunded, the system identifies the uncovered amount and requires the staff member to record its funding source or explanation.
 
-### 5.2 Editing an Expense
+A newly recorded expense must not be rejected solely because eligible donation balances are insufficient.
 
--   Staff members can edit an existing expense report.
--   The amount, reason, purchase date, and purchase time can be
-    corrected.
--   If an expense is edited, the system recalculates allocations from
-    the affected expense's chronological position onward.
--   The recalculation updates the affected donation balances,
-    percentages, and donor-visible expense branches.
--   If the purchase date or time changes, the expense is placed at its
-    new chronological position before recalculation.
+The system must preserve the real expense record and clearly identify the uncovered amount.
 
-### 5.3 Deleting an Expense
+### 5.2 Correcting an Expense
 
--   Staff members can delete an existing expense report.
--   After deletion, the system recalculates allocations from the deleted
-    expense's former chronological position onward.
--   The recalculation updates affected donation balances, percentages,
-    and donor-visible expense branches.
+Authorized staff members can correct an existing expense.
+
+Correctable information includes:
+
+- Title.
+- Amount.
+- Donor-visible description.
+- Internal staff note.
+- Actual purchase date and time.
+- Supporting attachments, where applicable.
+
+When an expense is corrected:
+
+1. The system preserves the previous values.
+2. The staff member's identity and the change timestamp are recorded.
+3. The reason for the correction is recorded.
+4. The system recalculates affected allocations.
+5. The updated donation balances, percentages, and donor-visible expense portions are displayed.
+6. The correction remains traceable in the expense history.
+
+Corrections must not erase the previous version of the expense.
+
+### 5.3 Voiding an Expense
+
+Physical deletion of an expense record is not permitted.
+
+If an expense was entered incorrectly, is invalid, or should no longer affect donation allocation, an authorized staff member can void it.
+
+When an expense is voided:
+
+- Its original record is preserved.
+- The staff member and timestamp are recorded.
+- The reason for voiding is recorded.
+- The expense no longer contributes to active donation allocation calculations.
+- The system recalculates affected allocations.
+- The expense remains available in the staff history for auditing.
+
+A voided expense must not appear as an active consumption item in the donor dashboard.
+
+The system must retain enough history to explain any previously displayed allocation that was later reversed through correction or voiding.
 
 ### 5.4 Recording a Late or Backdated Expense
 
-A staff member may discover and record an expense after later expenses
-have already been entered.
+A staff member may discover an expense after later expenses have already been entered.
 
--   The system places the newly recorded expense according to its actual
-    purchase date and time.
--   The system recalculates the allocations of that expense and all
-    later expenses.
--   Earlier purchases always retain priority over later purchases.
--   Staff members are responsible for recording purchases in
-    chronological order whenever possible.
--   If a late or corrected earlier purchase creates a funding conflict
-    during recalculation, the resulting issue must affect the later
-    purchase(s), not displace the earlier purchase's priority.
+The system must:
+
+- Place the expense according to its actual purchase date and time.
+- Recalculate the allocation of that expense and all affected later expenses.
+- Preserve the chronological priority of earlier purchases.
+- Identify any later expense that becomes partially funded or unfunded.
+- Preserve the historical records of all affected allocations.
+- Record the late entry and its effect on the allocation history.
+
+The system must not use donations received after the actual purchase timestamp to cover that expense.
+
+A late or backdated expense must not cause a later real-world expense record to be deleted or silently altered.
+
+### 5.5 Viewing Financial History
+
+Authorized staff members can inspect:
+
+- Original expense records.
+- Current expense information.
+- Previous expense versions.
+- Voided expenses.
+- Allocation history.
+- Recalculation results.
+- Funding-coverage changes.
+- Staff members responsible for changes.
+- Timestamps and reasons for changes.
+
+---
 
 ## 6. Business Rules
 
-### 6.1 Donation Queue Rules
+### 6.1 Donation Payment Rules
 
-1.  Only successful payments enter the donation queue.
-2.  The queue is shared across all donors.
-3.  The queue is ordered by the successful payment date and time, from
-    oldest to newest.
-4.  Every payment is an independent queue entry, even when the same
-    person makes multiple payments.
-5.  No donor-selected purpose, expense category, or other condition
-    changes queue priority.
-6.  A donation can only fund a purchase that occurs after that
-    donation's successful payment timestamp.
-7.  Payments made after a purchase's actual date and time are not
-    eligible to fund that purchase.
-8.  The payment/report entry time in the website does not replace the
-    actual payment timestamp.
+1. Only verified successful payments enter the donation allocation queue.
+2. Each successful payment is an independent donation record.
+3. Multiple payments by the same donor must remain separate.
+4. The payment gateway transaction reference must be unique.
+5. Repeated gateway callbacks or verification responses must not create duplicate donation records.
+6. Failed, pending, or cancelled payments are excluded from allocation.
+7. Reversed successful payments must be handled through a traceable financial correction process.
+8. Payment confirmation time and website registration time must be stored separately.
+9. The system must use the verified payment timestamp for donation eligibility and chronological ordering.
+10. The initial release supports registered donors only.
 
-### 6.2 Expense Ordering Rules
+### 6.2 Donation Queue Rules
 
-1.  Expenses are ordered by their actual purchase date and time, from
-    earliest to latest.
-2.  The date and time when a staff member enters a report do not
-    determine expense priority.
-3.  Purchase date and purchase time are required.
-4.  Two expense reports must not have the same purchase date and time.
-5.  If a duplicate purchase timestamp is entered, the system warns the
-    staff member and requires a different purchase time.
-6.  The staff member can change the purchase date and time when editing
-    a report.
-7.  The system must use the corrected purchase timestamp when
-    recalculating allocations.
+1. The queue is shared across all donors.
+2. Donations are ordered from oldest to newest according to their verified successful payment timestamps.
+3. Each successful payment is an independent queue entry.
+4. A donation can fund only an expense that occurs after its successful payment timestamp.
+5. Donations received after an expense's actual purchase timestamp are not eligible to fund that expense.
+6. Donor-selected purposes or expense categories do not affect FIFO priority in the initial release.
+7. The queue must not allow negative donation balances.
+8. A payment reversal must trigger a review and recalculation of affected allocations.
 
-### 6.3 FIFO Allocation Rules
+### 6.3 Expense Ordering Rules
 
-1.  For each expense, only successful donations made before the actual
-    purchase timestamp are eligible.
-2.  Eligible donations are consumed in FIFO order.
-3.  The oldest eligible donation with a remaining balance is consumed
-    first.
-4.  If the remaining balance of a donation is less than the expense
-    amount still to be allocated, that donation is fully consumed and
-    the remaining expense amount is allocated to the next eligible
-    donation.
-5.  A single expense can be split across multiple donation records.
-6.  A donation can be consumed across multiple expenses.
-7.  The donor-visible branch for an expense contains only the amount
-    allocated from that donor's individual payment.
-8.  The donor must not see the full expense amount or allocations
-    attributed to other donors.
+1. Expenses are ordered by their actual purchase date and time.
+2. The report-entry timestamp does not determine expense priority.
+3. Actual purchase date and time are required.
+4. Two expenses may have the same purchase date and time.
+5. The system must not require staff members to enter an inaccurate time merely to avoid duplicate timestamps.
+6. When two or more expenses have identical purchase timestamps, the system must use a deterministic secondary ordering rule so allocation results remain consistent.
+7. The secondary ordering rule must not modify the actual purchase timestamp.
+8. Corrected purchase timestamps must be used in subsequent allocation calculations.
 
-### 6.4 Insufficient Eligible Balance
+### 6.4 FIFO Allocation Rules
 
--   When a newly entered expense is greater than the total remaining
-    balance of donations that were successfully paid before the purchase
-    timestamp, the system displays a warning and does not record the
-    expense.
--   Donations paid after the purchase timestamp must not be used to
-    cover the shortfall.
--   Earlier purchases have priority over later purchases.
--   If inserting or correcting an earlier purchase causes a funding
-    conflict for an already-recorded later purchase, the later purchase
-    is the one affected by the conflict.
+1. Only successful donations received before an expense's actual purchase timestamp are eligible.
+2. Eligible donations are consumed in FIFO order.
+3. The oldest eligible donation with a remaining balance is consumed first.
+4. If one donation does not contain enough remaining balance, the system continues with the next eligible donation.
+5. One expense may be split across multiple donation payments.
+6. One donation may contribute to multiple expenses.
+7. Staff members cannot manually choose individual donor payments for allocation.
+8. Donors can see only the allocation amounts attributed to their own payments.
+9. Allocation calculations must preserve a traceable relationship between each expense and each donation payment.
 
-### 6.5 Recalculation Rules
+### 6.5 Insufficient Eligible Donation Balance
+
+1. The system must identify the total eligible donation balance available at the expense's actual purchase timestamp.
+2. If the eligible balance is insufficient, the expense must still be recordable.
+3. The system allocates only the amount that can be covered by eligible donations.
+4. The remaining uncovered amount must be clearly identified.
+5. The uncovered amount must not be covered using donations received after the purchase timestamp.
+6. The expense must be marked Partially Funded or Unfunded according to its allocation result.
+7. The funding source or explanation for the uncovered amount must be recorded.
+8. If an earlier expense is added or corrected and a later expense becomes underfunded, the later expense must reflect the resulting funding conflict.
+9. The system must never create a negative donation balance to hide a funding shortage.
+
+### 6.6 Recalculation Rules
 
 Recalculation is required when:
 
--   An expense amount is edited.
--   An expense purchase date or time is edited.
--   An expense report is deleted.
--   A late/backdated expense is entered.
+- An expense amount is corrected.
+- An expense purchase date or time is corrected.
+- An expense is voided.
+- A late or backdated expense is recorded.
+- A successful donation is reversed or otherwise becomes ineligible.
 
-The system recalculates the affected expense and subsequent expenses in
-chronological order, then updates all affected donation progress and
-donor-visible branches.
+The system must:
 
-### 6.6 Donation Completion Rules
+1. Identify the affected chronological position.
+2. Recalculate affected expenses in chronological order.
+3. Recalculate the corresponding donation allocations.
+4. Update donation consumption percentages and remaining amounts.
+5. Update expense funding-coverage states.
+6. Preserve previous allocation and correction history.
+7. Record the recalculation event and its cause.
 
--   A payment is considered fully consumed when its consumption reaches
-    100%.
--   Completion notifications are sent only the first time that payment
-    reaches 100%.
--   Later corrections may change the displayed percentage and remaining
-    amount.
--   A payment that returns to 100% after a correction must not generate
-    another completion notification.
--   Corrections and recalculations do not generate donor notifications.
+A recalculation must not silently overwrite the historical record of previous allocations.
 
-### 6.7 Refunds
+### 6.7 Expense History and Audit Rules
 
-The current Donations workflow does not include returning donated money
-to donors. A refund workflow is not part of this module's agreed scope.
+1. Physical deletion of expense records is prohibited.
+2. Corrections must preserve previous values.
+3. Voiding an expense must preserve the original record.
+4. Every correction and void operation must record the responsible staff member and timestamp.
+5. A reason must be recorded for corrections and voiding.
+6. Financial allocation changes must be traceable.
+7. Historical records must remain available to authorized staff.
+8. Donor-visible information must reflect the current valid allocation state.
+9. Historical changes must remain auditable even when current allocation results differ from previously displayed results.
+
+### 6.8 Donation Completion Rules
+
+1. A payment is fully consumed when its consumption reaches 100%.
+2. The first-ever transition to 100% consumption triggers the completion notification event.
+3. Completion notifications are sent only once per payment.
+4. Later corrections may change the displayed consumption percentage.
+5. Returning to 100% after a previous completion notification must not generate another notification.
+6. Expense corrections and recalculations must not independently generate notifications.
+7. The system must preserve the completion event and notification history.
+
+### 6.9 Payment Reversals and Refund Scope
+
+The initial release does not include a complete donor refund workflow.
+
+However, the system must not ignore a confirmed reversal or invalidation of a previously successful payment.
+
+When a successful payment becomes reversed or invalid:
+
+- The original payment record must be preserved.
+- The reversal event must be recorded.
+- The payment must no longer be treated as an available donation source.
+- Affected allocations must be recalculated.
+- Any resulting funding conflicts must be visible to authorized staff.
+- The system must not silently delete historical payment or allocation records.
+
+Detailed refund requests, approval workflows, and refund processing are outside the initial release scope.
+
+---
 
 ## 7. Donation Tracking States
 
-The donor-facing progress state is derived from the consumed amount of
-each successful payment:
+The donor-facing progress state is derived from the current valid allocation of each successful payment.
 
-  -----------------------------------------------------------------------
-  State                               Condition
-  ----------------------------------- -----------------------------------
-  Not Yet Consumed                    No amount from the payment has been
-                                      allocated.
+| State | Condition |
+|---|---|
+| Not Yet Consumed | No amount from the payment has been allocated. |
+| Partially Consumed | Some, but not all, of the payment has been allocated. |
+| Fully Consumed | The entire payment has been allocated. |
 
-  Partially Consumed                  Some, but not all, of the payment
-                                      has been allocated.
+These are donation consumption states, not payment gateway states.
 
-  Fully Consumed                      100% of the payment has been
-                                      allocated.
-  -----------------------------------------------------------------------
+A successful payment can be Not Yet Consumed, Partially Consumed, or Fully Consumed.
 
-These are progress states for an individual donation payment. They do
-not replace the payment gateway's payment result.
+Payment status and consumption progress must remain separate concepts.
 
-## 8. User Dashboard
+---
 
-For each successful payment, the donor can view a separate tracking item
-containing:
+## 8. Donor Dashboard
 
--   Payment amount.
--   Payment date and time.
--   Consumed amount.
--   Remaining amount.
--   Consumption percentage.
--   The expense branches attributed to that payment.
+The donor dashboard is part of the unified account experience managed by the Accounts module.
 
-Each expense branch displays:
+For each successful payment, the donor can view a separate tracking item containing:
 
--   The amount allocated from the donor's payment.
--   The free-text reason for the expense.
--   The actual purchase date.
+- Original payment amount.
+- Payment date and time.
+- Consumed amount.
+- Remaining amount.
+- Consumption percentage.
+- Current consumption state.
+- Expense portions attributed to that payment.
+
+Each expense portion displays:
+
+- The amount allocated from the donor's individual payment.
+- The donor-visible expense title.
+- The donor-visible expense description.
+- The actual purchase date.
 
 The dashboard must not display:
 
--   The total amount of an expense when it exceeds the donor's own
-    allocated share.
--   Amounts allocated from other donors' payments.
--   Other donors' identities or donation details.
--   Personal or identifying information about beneficiary families.
+- The total amount of a shared expense when it exceeds the donor's own allocated share.
+- Amounts allocated from other donors' payments.
+- Other donors' identities or donation details.
+- Internal staff notes.
+- Beneficiary identities or personal information.
+- Confidential supporting information.
 
-The donor must be able to see partial progress, such as 75% consumption,
-without waiting for the payment to become fully consumed.
+The donor must be able to see partial progress without waiting for the payment to become fully consumed.
+
+If a correction or void operation changes the current allocation, the donor dashboard must display the updated valid allocation information.
+
+The platform must preserve historical audit information internally even when the current donor-facing view is updated.
+
+---
 
 ## 9. Staff Dashboard
 
-Authorized staff members can:
+Authorized staff members can access the Donations management section through the Staff Dashboard.
 
--   Record an expense.
--   View recorded expense reports.
--   Edit an expense report.
--   Delete an expense report.
--   Correct the actual purchase date and time.
--   See warnings for insufficient eligible donation balance.
--   See warnings when a purchase timestamp duplicates another expense
-    timestamp.
+The section must provide:
 
-Expense reports are effective for allocation immediately after
-successful registration. A separate approval step by another staff
-member is not required.
+### 9.1 Donation Management
+
+- View successful donation records.
+- Search and filter donation records.
+- View individual payment details.
+- View payment confirmation information.
+- View payment status and reversal history.
+- View consumed and remaining amounts.
+- View related allocation records.
+
+### 9.2 Expense Management
+
+- Record new expenses.
+- View all expense records.
+- Search and filter expenses.
+- Correct expense information.
+- Void invalid or incorrect expenses.
+- View expense funding-coverage states.
+- View uncovered amounts and their funding explanations.
+- View supporting attachments, when available.
+
+### 9.3 Allocation Management
+
+- View automatic FIFO allocation results.
+- View the donation payments associated with an expense.
+- View the expense portions associated with a donation payment.
+- View recalculation results.
+- Identify partially funded and unfunded expenses.
+- Inspect the effect of backdated entries and corrections.
+
+Staff members must not be able to manually override FIFO allocation priority in the initial release.
+
+### 9.4 Audit History
+
+Authorized staff members can inspect:
+
+- Expense creation history.
+- Expense correction history.
+- Expense void history.
+- Payment reversal history.
+- Allocation changes.
+- Recalculation events.
+- Responsible staff members.
+- Change timestamps and reasons.
+
+Expense records become effective for allocation after successful registration. A separate approval step by another staff member is not required in the initial release.
+
+---
 
 ## 10. Module Boundaries and Interactions
 
 ### 10.1 Accounts Module
 
-The Accounts module remains responsible for user identity, registration,
-authentication, roles, and account-level access.
+The Accounts module remains responsible for:
+
+- User identity.
+- Registration and authentication.
+- Public user roles.
+- Account-level access.
+- The unified user dashboard.
+- Account settings and notifications infrastructure.
 
 The Donations module owns:
 
--   Financial donation records and successful payment tracking.
--   Expense reports.
--   FIFO allocation rules.
--   Donation consumption calculations.
--   Donor-specific expense branches and progress information.
--   The business event that a payment has reached full consumption.
+- Financial donation records.
+- Successful payment tracking.
+- Expense records.
+- FIFO allocation rules.
+- Donation consumption calculations.
+- Donor-specific allocation details.
+- Donation completion events.
 
-The donor dashboard may present Donations information within the unified
-account experience, but Accounts must not independently duplicate the
-financial records or allocation logic.
+The Accounts dashboard may present donation information, but Accounts must not independently duplicate donation records, expense records, or allocation calculations.
 
-The existing Accounts documentation also mentions donation history,
-donation progress, completed donation reports, and donation-related
-notifications. Those references overlap with the Donations
-responsibilities described here and should be aligned with the project
-owner during documentation review. This document does not modify the
-Accounts module's scope.
+Accounts is responsible for presenting the user's unified account experience. Donations is responsible for the financial business logic and data.
 
 ### 10.2 External Payment Gateway
 
-The payment gateway processes the payment outside the BaHam website.
-Donations uses the confirmed payment outcome and successful payment
-timestamp for its business rules. Detailed gateway integration and
-technical message formats are outside the scope of this requirements
-document.
+The payment gateway processes payments outside the BaHam website.
 
-### 10.3 Reports and Transparency
+The Donations module is responsible for:
 
-The Project Overview identifies Reports and Transparency as the
-public-facing area for platform statistics and financial transparency
-information.
+- Receiving and verifying payment outcomes.
+- Associating successful payments with the correct donor.
+- Preventing duplicate payment registration.
+- Recording gateway transaction references.
+- Maintaining payment status history.
+- Handling confirmed reversals as financial events.
 
-The Donations module remains the source of donation and
-expense-allocation information. The exact data that may be exposed in
-public reports, and the business-level integration between Donations and
-Reports, must be agreed with the project owner. Donor-specific
-allocation details must remain private.
+Detailed technical integration protocols are outside the scope of this business requirements document.
 
-## 11. Privacy and Security
+### 10.3 Reports and Transparency Module
 
--   Donors can access only their own donation payments and their own
-    allocated expense branches.
--   Donors must not be able to view another donor's identity, payment
-    amount, or allocation.
--   Donors must not see the total amount of a shared expense if it
-    includes amounts attributed to other donors.
--   Beneficiary identities and personal information must not be
-    disclosed to donors.
--   Only authorized staff members may create, edit, or delete expense
-    reports.
--   Sensitive staff actions must be traceable in accordance with the
-    platform's general audit requirements.
--   Authentication and account identity are provided by the Accounts
-    module; Donations must not implement a separate user-account system.
+The Donations module is the authoritative source of financial donation and expense-allocation information.
+
+The Reports and Transparency module is responsible for presenting approved aggregated financial information to the public.
+
+Potential aggregated information includes:
+
+- Total confirmed donations.
+- Total recorded charitable expenses.
+- Total expenses covered by donations.
+- Remaining allocatable donation balance.
+- Monthly donation trends.
+- Monthly expense trends.
+
+The public reporting scope must exclude:
+
+- Donor identities.
+- Individual donor payment records.
+- Donor-specific allocation details.
+- Other private financial information.
+
+Reports and Transparency must obtain financial information from Donations rather than creating duplicate financial records or implementing independent allocation calculations.
+
+### 10.4 Smart Charity Module
+
+Smart Charity manages non-financial contributions such as:
+
+- Professional services.
+- Volunteer time.
+- Goods and products.
+- Equipment and facilities.
+- Other non-financial resources.
+
+Donations manages financial contributions only.
+
+The two modules must not duplicate each other's contribution records or workflows.
+
+### 10.5 Cooperative Module
+
+The Cooperative module manages public cooperative information, aggregate statistics, and activity reports.
+
+It does not manage financial donation allocation or beneficiary-family financial needs.
+
+The Donations module remains responsible for financial donation records and their allocation logic.
+
+If a future requirement introduces financial interactions with Cooperative, the relationship must be explicitly defined rather than duplicating financial records across modules.
+
+---
+
+## 11. Privacy, Security, and Financial Integrity
+
+- Donors can access only their own donation payments and allocation details.
+- Donors must not be able to view another donor's identity, payment amount, or allocation.
+- Donors must not see the total amount of a shared expense if it includes amounts attributed to other donors.
+- Beneficiary identities and personal information must not be disclosed to donors.
+- Internal staff notes must not be displayed to donors.
+- Only authorized staff members may create, correct, or void expense records.
+- Staff access must follow the platform's permission model.
+- Sensitive financial operations must be traceable.
+- Payment gateway transaction references must be protected against duplicate registration.
+- Financial amounts must be stored using an exact monetary representation rather than floating-point calculations.
+- The initial currency convention is Iranian Rial (IRR). Any display in Toman must be explicitly labeled and converted consistently.
+- Donation balances must not become negative.
+- Allocation history must be preserved.
+- Corrections and voiding must not erase financial history.
+- Authentication and account identity are provided by the Accounts module; Donations must not implement a separate user-account system.
+
+---
 
 ## 12. Initial Release Scope
 
 The initial release includes:
 
-1.  Recording successful donations after external payment confirmation.
-2.  Maintaining an independent tracking record for each successful
-    payment.
-3.  Maintaining one shared FIFO queue ordered by successful payment date
-    and time.
-4.  Recording expenses with amount, free-text reason, purchase date, and
-    purchase time.
-5.  Automatically allocating expenses to eligible donations.
-6.  Splitting one expense across multiple donation payments when
-    required.
-7.  Preventing an expense from being recorded when eligible prior
-    donations cannot fully cover it.
-8.  Preventing duplicate purchase date/time values.
-9.  Editing and deleting expense reports.
-10. Recalculating affected allocations after expense edits, deletions,
-    or late/backdated entries.
-11. Displaying each donor's own consumption percentage, remaining
-    amount, and expense branches.
-12. Sending one-time in-site, dashboard, and SMS notifications when an
-    individual payment first reaches 100% consumption.
+1. Allowing registered users to initiate financial donations.
+2. Processing donations through an external payment gateway.
+3. Verifying payment success before recording a successful donation.
+4. Preventing duplicate successful payment registration.
+5. Maintaining an independent record for each successful payment.
+6. Maintaining one shared logical donation pool for unrestricted donations.
+7. Recording expense reports with required business information.
+8. Separating actual purchase timestamps from report-entry timestamps.
+9. Automatically allocating expenses using FIFO.
+10. Splitting one expense across multiple donation payments when required.
+11. Allowing multiple expenses to consume portions of one donation payment.
+12. Supporting partially funded and unfunded expenses.
+13. Recording the source or explanation for uncovered expense amounts.
+14. Allowing expenses with identical purchase timestamps.
+15. Using a deterministic secondary ordering rule for identical timestamps.
+16. Correcting expense records while preserving previous values.
+17. Voiding expense records without physical deletion.
+18. Recalculating affected allocations after corrections, voiding, or late/backdated entries.
+19. Handling confirmed payment reversals through traceable financial corrections.
+20. Displaying each donor's own consumption percentage, remaining amount, and expense portions.
+21. Sending one-time completion notifications when a payment first reaches 100% consumption.
+22. Maintaining an auditable history of financial changes.
+23. Providing aggregated financial information to Reports and Transparency.
+
+---
 
 ## 13. Out of Scope
 
-The following are not part of the agreed initial Donations workflow:
+The following are not part of the initial Donations workflow:
 
--   A separate Donation Tracking module.
--   Donor-selected restrictions or earmarking of donations for specific
-    expense categories.
--   Manual allocation of expense amounts to individual donors by staff.
--   Expense categories or predefined reason lists.
--   Invoice images, receipt uploads, or expense attachments.
--   Returning donated money to donors or a refund workflow.
--   Sending a new notification whenever an expense report is edited or
-    allocations are recalculated.
--   Sending repeated completion notifications if a payment returns to
-    100% after a correction.
--   Exposing the total shared expense amount or other donors'
-    allocations in a donor's personal dashboard.
--   Reimplementing user registration, authentication, or account
-    management inside Donations.
+- A separate Donation Tracking module.
+- Donor-selected restrictions or earmarking for specific expense categories or beneficiaries.
+- Manual allocation of expense amounts to individual donors by staff.
+- Public disclosure of individual donor payments or allocations.
+- A separate beneficiary account or beneficiary-facing workflow.
+- A complete donor refund request and approval workflow.
+- Anonymous donations without a registered account.
+- Multiple independent donation pools with different allocation rules.
+- Advanced accounting-system integration.
+- Advanced financial analytics beyond the initial reporting requirements.
+- Mandatory multi-staff approval for expense registration or correction.
+- Automatic matching of donations to specific beneficiary families.
+- Independent financial records inside Accounts, Smart Charity, Cooperative, or Reports and Transparency.
 
-## 14. Open Decisions
+---
 
-The following items should be resolved during project-owner review or
-later technical design. They are not silently assumed by this document.
+## 14. Open Decisions and Future Technical Design
 
-1.  **Retroactive recalculation conflict handling:** The business
-    priority is confirmed: earlier purchases take priority and later
-    purchases bear any resulting funding conflict. The exact operational
-    treatment of an already-recorded later expense that becomes
-    underfunded after recalculation (for example, how it is flagged and
-    presented to staff) should be confirmed.
-2.  **Accounts documentation alignment:** The Accounts document
-    currently lists donation history, progress tracking, completed
-    donation reports, and donation-related notifications. The project
-    owner should confirm the wording that keeps Accounts responsible for
-    account/dashboard access while Donations owns donation records and
-    tracking behavior.
-3.  **Reports and Transparency integration:** The project owner should
-    confirm which aggregated donation or expense information may be used
-    in public-facing reports.
-4.  **Time standard:** The authoritative time zone and timestamp
-    precision for payment and purchase ordering should be finalized
-    during technical design.
+The following details require further review or technical design. They must not be assumed without an explicit decision.
 
-------------------------------------------------------------------------
+### 14.1 Payment Gateway Details
+
+- Selection of the payment gateway.
+- Exact payment verification and callback process.
+- Handling gateway timeouts and delayed confirmations.
+- Detailed reversal and chargeback handling.
+- Whether and when a full refund workflow should be introduced.
+
+### 14.2 Notification Preferences
+
+- Exact notification preference settings.
+- SMS provider and delivery-failure handling.
+- Whether additional donation-related events should trigger notifications.
+
+### 14.3 Financial Reporting
+
+- Exact public financial indicators.
+- Monthly reporting periods and aggregation rules.
+- Whether public statistics should include only completed or also partially funded expenses.
+- How corrected historical values should appear in public reports.
+
+### 14.4 Allocation Ordering
+
+- Exact timestamp precision and authoritative time zone.
+- The deterministic secondary ordering rule for expenses with identical purchase timestamps.
+- The operational presentation of funding conflicts after recalculation.
+
+### 14.5 Expense Documentation
+
+- Allowed attachment formats and file-size limits.
+- Whether expense attachments may be displayed publicly.
+- Whether a separate review process for donor-visible descriptions is necessary.
+
+### 14.6 Financial Record Retention
+
+- Financial record retention periods.
+- Legal and accounting requirements for preserving payment and expense records.
+- Handling donation records associated with deleted or anonymized user accounts.
+
+### 14.7 Technical Design
+
+The following details belong to later technical documentation:
+
+- Database schema and entity relationships.
+- API endpoints and request/response formats.
+- Allocation calculation implementation.
+- Transaction consistency and concurrency handling.
+- Audit-log implementation.
+- Integration with the Accounts and Reports and Transparency modules.
+- Permission configuration for multiple staff members.
+
+---
 
 **End of Donations Module Requirements Analysis**
