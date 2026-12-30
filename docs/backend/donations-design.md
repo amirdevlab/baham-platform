@@ -335,7 +335,7 @@ This model is intended for Donations-specific audit events. General account and 
 
 ### 3.14 DomainOutboxEvent
 
-Stores domain events that must be delivered to other platform components. To avoid duplicate outbox tables and workers, this model should be implemented as or integrated with the shared platform outbox (e.g., in `apps/common/` or `apps/notifications/`) used by Reports and other modules.
+Stores domain events that must be delivered to other platform components. To avoid duplicate outbox tables and workers, this model should be implemented as or integrated with the shared platform outbox (e.g., in `common/` or `apps/notifications/`) used by Reports and other modules.
 
 Fields:
 

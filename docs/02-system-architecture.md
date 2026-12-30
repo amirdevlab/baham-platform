@@ -77,11 +77,10 @@ backend/
         accounts/
         donations/
         smart_charity/
-        ecosystem/
+        charity_ecosystem/
         cooperative/
         reports/
         knowledge/
-        planning/
 
     common/
         Shared utilities and reusable components.
@@ -243,14 +242,14 @@ The architecture should support:
 | Database | PostgreSQL |
 | API communication | REST / JSON |
 | Version control | Git + GitHub |
+| Authentication | JWT with HttpOnly cookies |
+| API versioning | URL prefix (/api/v1/) |
 
 ## 14. Open Technical Decisions
 
 The following decisions require further analysis:
 
 - Django and Python compatible version selection.
-- Authentication strategy.
-- API versioning policy.
 - Frontend state management.
 - File and image storage.
 - Deployment infrastructure.
