@@ -471,13 +471,13 @@ DELETE /api/v1/knowledge/bookmarks/{content_id}/
 ### Staff endpoints
 
 ```text
-GET    /api/v1/staff/knowledge/review-queue/
-GET    /api/v1/staff/knowledge/{content_id}/
-POST   /api/v1/staff/knowledge/{content_id}/approve/
-POST   /api/v1/staff/knowledge/{content_id}/reject/
-GET    /api/v1/staff/knowledge/tags/
-POST   /api/v1/staff/knowledge/tags/
-PATCH  /api/v1/staff/knowledge/tags/{tag_id}/
+GET    /api/v1/knowledge/staff/review-queue/
+GET    /api/v1/knowledge/staff/{content_id}/
+POST   /api/v1/knowledge/staff/{content_id}/approve/
+POST   /api/v1/knowledge/staff/{content_id}/reject/
+GET    /api/v1/knowledge/staff/tags/
+POST   /api/v1/knowledge/staff/tags/
+PATCH  /api/v1/knowledge/staff/tags/{tag_id}/
 ```
 
 Staff endpoints must use dedicated serializers and permission checks.

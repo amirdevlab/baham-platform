@@ -240,7 +240,7 @@ Reports and Transparency must not:
 - Maintain a separate donation allocation mechanism.
 - Manage expense records that belong to donation allocation.
 
-Manual contribution entry in Reports and Transparency is permitted only for off-platform contributions that have not already been recorded in Donations.
+All financial contributions-including off-platform contributions-must be recorded in Donations rather than Reports and Transparency.
 
 Individual donor information and donor-specific allocation details must remain private.
 

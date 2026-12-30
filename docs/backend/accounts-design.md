@@ -116,7 +116,7 @@ Implementation rules:
 - Account status is the authoritative account lifecycle state.
 - The Django authentication integration must expose an appropriate `is_active` property derived from the account status.
 - The authentication system must reject Deactivated and Blocked accounts.
-- The phone number may become null during account anonymization.
+- The phone number may become null during account anonymization. Deletion must use soft/anonymized deletion (keeping the User row in the database while clearing personal fields) so that PROTECT foreign-key constraints in financial and audit modules remain intact.
 
 The User model must be configured as `AUTH_USER_MODEL` before the first database migration.
 

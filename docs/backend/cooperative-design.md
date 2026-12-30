@@ -427,33 +427,33 @@ Introduction:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/v1/staff/cooperative/introduction/` | Retrieve editable introduction |
-| PUT | `/api/v1/staff/cooperative/introduction/` | Update introduction |
+| GET | `/api/v1/cooperative/staff/introduction/` | Retrieve editable introduction |
+| PUT | `/api/v1/cooperative/staff/introduction/` | Update introduction |
 
 Statistics:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/v1/staff/cooperative/statistics/` | List all statistical records |
-| POST | `/api/v1/staff/cooperative/statistics/` | Create monthly statistics |
-| GET | `/api/v1/staff/cooperative/statistics/{id}/` | Retrieve a statistical record |
-| PATCH | `/api/v1/staff/cooperative/statistics/{id}/` | Update statistical values |
-| POST | `/api/v1/staff/cooperative/statistics/{id}/publish/` | Publish statistics |
-| POST | `/api/v1/staff/cooperative/statistics/{id}/archive/` | Archive statistics |
-| GET | `/api/v1/staff/cooperative/statistics/{id}/history/` | Retrieve revision history |
+| GET | `/api/v1/cooperative/staff/statistics/` | List all statistical records |
+| POST | `/api/v1/cooperative/staff/statistics/` | Create monthly statistics |
+| GET | `/api/v1/cooperative/staff/statistics/{id}/` | Retrieve a statistical record |
+| PATCH | `/api/v1/cooperative/staff/statistics/{id}/` | Update statistical values |
+| POST | `/api/v1/cooperative/staff/statistics/{id}/publish/` | Publish statistics |
+| POST | `/api/v1/cooperative/staff/statistics/{id}/archive/` | Archive statistics |
+| GET | `/api/v1/cooperative/staff/statistics/{id}/history/` | Retrieve revision history |
 
 Activity reports:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/v1/staff/cooperative/activity-reports/` | List reports |
-| POST | `/api/v1/staff/cooperative/activity-reports/` | Create a report |
-| GET | `/api/v1/staff/cooperative/activity-reports/{id}/` | Retrieve report details |
-| PATCH | `/api/v1/staff/cooperative/activity-reports/{id}/` | Update a report |
-| POST | `/api/v1/staff/cooperative/activity-reports/{id}/publish/` | Publish a report |
-| POST | `/api/v1/staff/cooperative/activity-reports/{id}/archive/` | Archive a report |
-| POST | `/api/v1/staff/cooperative/activity-reports/{id}/images/` | Add report images |
-| DELETE | `/api/v1/staff/cooperative/activity-reports/{id}/images/{image_id}/` | Remove a report image |
+| GET | `/api/v1/cooperative/staff/activity-reports/` | List reports |
+| POST | `/api/v1/cooperative/staff/activity-reports/` | Create a report |
+| GET | `/api/v1/cooperative/staff/activity-reports/{id}/` | Retrieve report details |
+| PATCH | `/api/v1/cooperative/staff/activity-reports/{id}/` | Update a report |
+| POST | `/api/v1/cooperative/staff/activity-reports/{id}/publish/` | Publish a report |
+| POST | `/api/v1/cooperative/staff/activity-reports/{id}/archive/` | Archive a report |
+| POST | `/api/v1/cooperative/staff/activity-reports/{id}/images/` | Add report images |
+| DELETE | `/api/v1/cooperative/staff/activity-reports/{id}/images/{image_id}/` | Remove a report image |
 
 The exact request and response schemas will be defined in the API documentation.
 

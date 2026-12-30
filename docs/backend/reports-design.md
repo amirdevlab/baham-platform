@@ -677,43 +677,43 @@ The backend must evaluate the user's current audience permissions.
 ### 17.3 Staff announcement endpoints
 
 ```text
-GET    /api/v1/staff/reports/announcements/
-POST   /api/v1/staff/reports/announcements/
-GET    /api/v1/staff/reports/announcements/{announcement_id}/
-PATCH  /api/v1/staff/reports/announcements/{announcement_id}/
-DELETE /api/v1/staff/reports/announcements/{announcement_id}/
+GET    /api/v1/reports/staff/announcements/
+POST   /api/v1/reports/staff/announcements/
+GET    /api/v1/reports/staff/announcements/{announcement_id}/
+PATCH  /api/v1/reports/staff/announcements/{announcement_id}/
+DELETE /api/v1/reports/staff/announcements/{announcement_id}/
 ```
 
 ### 17.4 Staff report endpoints
 
 ```text
-GET    /api/v1/staff/reports/
-POST   /api/v1/staff/reports/
-GET    /api/v1/staff/reports/{report_id}/
-PATCH  /api/v1/staff/reports/{report_id}/
-DELETE /api/v1/staff/reports/{report_id}/
-GET    /api/v1/staff/reports/{report_id}/versions/
+GET    /api/v1/reports/staff/
+POST   /api/v1/reports/staff/
+GET    /api/v1/reports/staff/{report_id}/
+PATCH  /api/v1/reports/staff/{report_id}/
+DELETE /api/v1/reports/staff/{report_id}/
+GET    /api/v1/reports/staff/{report_id}/versions/
 ```
 
 ### 17.5 Category endpoints
 
 ```text
-GET    /api/v1/staff/reports/categories/
-POST   /api/v1/staff/reports/categories/
-PATCH  /api/v1/staff/reports/categories/{category_id}/
-DELETE /api/v1/staff/reports/categories/{category_id}/
+GET    /api/v1/reports/staff/categories/
+POST   /api/v1/reports/staff/categories/
+PATCH  /api/v1/reports/staff/categories/{category_id}/
+DELETE /api/v1/reports/staff/categories/{category_id}/
 ```
 
 ### 17.6 Statistics management endpoints
 
 ```text
-GET    /api/v1/staff/reports/statistics/manual/
-POST   /api/v1/staff/reports/statistics/manual/
-PATCH  /api/v1/staff/reports/statistics/manual/{statistic_id}/
-DELETE /api/v1/staff/reports/statistics/manual/{statistic_id}/
+GET    /api/v1/reports/staff/statistics/manual/
+POST   /api/v1/reports/staff/statistics/manual/
+PATCH  /api/v1/reports/staff/statistics/manual/{statistic_id}/
+DELETE /api/v1/reports/staff/statistics/manual/{statistic_id}/
 
-GET    /api/v1/staff/reports/statistics/automatic/
-PATCH  /api/v1/staff/reports/statistics/automatic/{statistic_id}/
+GET    /api/v1/reports/staff/statistics/automatic/
+PATCH  /api/v1/reports/staff/statistics/automatic/{statistic_id}/
 ```
 
 Automatic statistic management endpoints must not allow staff to modify the retrieved numerical values.
@@ -721,7 +721,7 @@ Automatic statistic management endpoints must not allow staff to modify the retr
 ### 17.7 Excel export endpoints
 
 ```text
-GET /api/v1/staff/reports/{report_id}/export/excel/
+GET /api/v1/reports/staff/{report_id}/export/excel/
 ```
 
 The endpoint must verify staff permissions before generating the export.
