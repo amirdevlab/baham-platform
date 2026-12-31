@@ -6,10 +6,7 @@ class UserManager(BaseUserManager):
 
     def create_user(self, phone_number: str, password: str | None = None, **extra_fields):
         if not phone_number:
-            raise ValueError("The phone_number field must be set.")
-        phone_number = str(phone_number).strip()
-        extra_fields.setdefault("is_active", True)
-
+            raise ValueError("شماره موبایل الزامی است.")
         user = self.model(phone_number=phone_number, **extra_fields)
         if password:
             user.set_password(password)
@@ -21,11 +18,13 @@ class UserManager(BaseUserManager):
     def create_superuser(self, phone_number: str, password: str | None = None, **extra_fields):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
-        extra_fields.setdefault("is_active", True)
+        extra_fields.setdefault("status", self.model.Status.ACTIVE)
 
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Superuser must have is_staff=True.")
         if extra_fields.get("is_superuser") is not True:
             raise ValueError("Superuser must have is_superuser=True.")
+        if not password:
+            raise ValueError("Superuser must have a password.")
 
-        return self.create_user(phone_number, password, **extra_fields)
+        return self.create_user(phone_number=phone_number, password=password, **extra_fields)
