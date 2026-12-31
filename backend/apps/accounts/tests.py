@@ -29,6 +29,18 @@ class AccountsOTPAuthTests(APITestCase):
         self.assertIn("debug_code", response.data)
         return response.data["debug_code"]
 
+    def _authenticate(self, phone: str | None = None) -> str:
+        code = self._request_otp_and_get_code(phone)
+        verify_response = self.client.post(
+            self.otp_verify_url,
+            {"phone_number": phone or self.phone_number, "code": code},
+            format="json",
+        )
+        self.assertEqual(verify_response.status_code, status.HTTP_200_OK)
+        access_token = verify_response.data["access"]
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access_token}")
+        return access_token
+
     def test_otp_request_normalizes_iran_phone_number(self):
         response = self.client.post(
             self.otp_request_url,
@@ -91,7 +103,6 @@ class AccountsOTPAuthTests(APITestCase):
             )
             self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        # Next attempt should fail and mark OTP as used even with the valid code
         locked_response = self.client.post(
             self.otp_verify_url,
             {"phone_number": self.phone_number, "code": valid_code},
@@ -121,17 +132,27 @@ class AccountsOTPAuthTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_me_endpoint_returns_authenticated_user(self):
-        code = self._request_otp_and_get_code()
-        verify_response = self.client.post(
-            self.otp_verify_url,
-            {"phone_number": self.phone_number, "code": code},
-            format="json",
-        )
-        access_token = verify_response.data["access"]
-
-        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access_token}")
+        self._authenticate()
         response = self.client.get(self.me_url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["phone_number"], self.phone_number)
         self.assertTrue(response.data["is_phone_verified"])
+
+    def test_me_patch_updates_profile_and_ignores_read_only_fields(self):
+        self._authenticate()
+        response = self.client.patch(
+            self.me_url,
+            {
+                "full_name": "Amirmohammad Mohammadi",
+                "email": "amir@example.com",
+                "phone_number": "09999999999",
+                "status": User.Status.BLOCKED,
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["full_name"], "Amirmohammad Mohammadi")
+        self.assertEqual(response.data["email"], "amir@example.com")
+        self.assertEqual(response.data["phone_number"], self.phone_number)
+        self.assertEqual(response.data["status"], User.Status.ACTIVE)

@@ -47,3 +47,10 @@ class MeView(APIView):
     @extend_schema(responses=UserSerializer, tags=["Accounts"])
     def get(self, request):
         return Response(UserSerializer(request.user).data, status=status.HTTP_200_OK)
+
+    @extend_schema(request=UserSerializer, responses=UserSerializer, tags=["Accounts"])
+    def patch(self, request):
+        serializer = UserSerializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
