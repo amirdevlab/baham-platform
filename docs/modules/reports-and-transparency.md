@@ -2,7 +2,7 @@
 ## BaHam Charity Platform
 
 **Module Name:** Reports and Transparency  
-**Document Status:** Revised Requirements Analysis
+**Document Status:** Aligned Requirements Analysis
 
 ---
 
@@ -24,8 +24,6 @@ This module retrieves relevant information from other modules when necessary. It
 ---
 
 ## 2. Actors and Users
-
-The module involves the following actors:
 
 ### 2.1. Authorized Staff Members
 
@@ -74,21 +72,15 @@ Only the currently active representative of an organization can access reports s
 
 ## 3. Content Types
 
-The module manages three main types of content:
-
 ### 3.1. Announcements
 
-Announcements are used to communicate important information, news, updates, and notices.
-
-They can be:
-
+Announcements are used to communicate important information, news, updates, and notices. They can be:
 - Public: Available to everyone.
 - Targeted: Available only to selected users, roles, or organizations.
 
 ### 3.2. Financial Reports
 
 Financial reports present information about BaHam's financial activities, including:
-
 - Total financial contributions.
 - Total expenses.
 - Financial summaries.
@@ -98,14 +90,7 @@ They can be public or restricted.
 
 ### 3.3. Performance Reports
 
-Performance reports describe the activities, progress, and outcomes of BaHam's projects and initiatives.
-
-They can include:
-
-- Quantitative indicators.
-- Project and activity information.
-- Written explanations.
-- Information about supported individuals and families, presented only in aggregated and non-identifying form.
+Performance reports describe the activities, progress, and outcomes of BaHam's projects and initiatives. They can include quantitative indicators, project and activity information, written explanations, and aggregated non-identifying beneficiary information.
 
 They can be public or restricted.
 
@@ -115,35 +100,16 @@ They can be public or restricted.
 
 ### 4.1. Announcement Creation
 
-Authorized staff members can create announcements with the following information:
-
-- Title.
-- Content.
-- Category.
-- Audience type.
-- Target audience, when applicable.
-- Notification channels.
-- Optional attachments, including images and PDF files.
+Authorized staff members can create announcements with: Title, Content, Category, Audience type, Target audience (when applicable), Notification channels, and Optional attachments (images and PDF files).
 
 ### 4.2. Announcement Visibility
 
-Announcements can have two visibility types:
-
-**Public Announcements**
-
-- Available to all website visitors.
-- Do not require registration or authentication.
-
-**Targeted Announcements**
-
-- Available only to their selected audience.
-- Require authentication.
-- Must be accessible only to the intended recipients.
+- **Public Announcements:** Available to all website visitors without authentication.
+- **Targeted Announcements:** Available only to their selected audience and require authentication.
 
 ### 4.3. Target Audience Selection
 
-For targeted announcements, authorized staff members can select one or more of the following audiences:
-
+For targeted announcements, authorized staff members can select:
 - All registered users.
 - Users with a specific public role.
 - Specific organizations.
@@ -152,53 +118,32 @@ For targeted announcements, authorized staff members can select one or more of t
 ### 4.4. Publication
 
 - Announcements are published immediately after creation.
-- There is no scheduled publication feature.
-- No separate approval process is required.
+- There is no scheduled publication, separate approval, archive, or unpublish feature.
 - Authorized staff members can edit or delete announcements.
-- There is no separate archive or unpublish feature.
 
 ### 4.5. Announcement Display
 
-- Announcements are displayed in a dedicated announcements section in the user's dashboard.
-- They are not displayed directly on the main dashboard page.
-- Public announcements are also accessible through the public website.
+- Announcements are displayed in a dedicated announcements section in the user's dashboard (not directly on the main dashboard page).
+- Public announcements are accessible through the public website.
 
 ### 4.6. Notification Channels
 
-Authorized staff members can select one or more notification channels for each announcement:
-
-- In-app notifications.
-- SMS.
-- Email.
-
-All three channels are included in the initial release.
+- In-app notifications, SMS, and Email (all three included in the initial release).
 
 ### 4.7. Read Status
 
-- The system automatically marks an announcement as read when the user opens it.
-- No separate administrative statistics for delivery or read rates are required in the initial release.
+- Automatically marked as read when the user opens the announcement.
+- No separate administrative delivery or read-rate analytics are required in the initial release.
 
 ### 4.8. Interaction
 
-Announcements do not support:
-
-- Comments.
-- Replies.
-- Reactions.
+Announcements do not support comments, replies, or reactions.
 
 ---
 
 ## 5. Category Management
 
-Authorized staff members can manage categories used for announcements and reports.
-
-They can:
-
-- Create categories.
-- Edit existing categories.
-- Delete categories.
-
-Categories are managed dynamically through the staff management panel.
+Authorized staff members can dynamically create, edit, and delete categories used for announcements and reports.
 
 ---
 
@@ -206,68 +151,27 @@ Categories are managed dynamically through the staff management panel.
 
 ### 6.1. Purpose
 
-Financial reports provide transparent information about BaHam's financial activities.
-
-Reports can cover:
-
-- Individual projects.
-- Specific activities.
-- The overall financial performance of BaHam.
+Financial reports provide transparent information about BaHam's financial activities across individual projects, specific activities, or overall organizational performance.
 
 ### 6.2. Report Information
 
-Financial reports can include:
+Financial reports include total contributions, total expenses, net financial summaries, and project/activity breakdowns. They are numerical in nature and do not require textual explanations in the initial release.
 
-- Total contributions.
-- Total expenses.
-- Net financial summaries.
-- Project-specific financial information.
-- Activity-specific financial information.
-- Other relevant numerical financial indicators.
+### 6.3. Financial Contribution and Expense Data Source
 
-Financial reports are numerical in nature and do not require textual explanations in the initial release.
+The **Donations** module is the single authoritative source for all financial contributions (including both online and off-platform contributions) and all donation-related expense records.
 
-### 6.3. Financial Contribution Data Source
+The Reports and Transparency module retrieves aggregated financial data from Donations rather than independently recording contributions or expenses. Duplicate calculation, manual contribution entry, or competing expense workflows inside Reports are not permitted.
 
-The Donations module is the official source of financial contributions recorded through the platform.
+### 6.4. Public and Restricted Financial Reports
 
-The Reports and Transparency module retrieves contribution data from Donations rather than independently recording the same transactions.
+Financial reports can be public or restricted to: all registered users, users with a specific public role, specific organizations, or all organizations.
 
-Manual contribution entry is permitted only for contributions received outside the platform that have not already been recorded in Donations.
+### 6.5. Financial Privacy
 
-The system must prevent duplicate calculation or reporting of the same contribution.
+Public financial reports present aggregated financial information and must not expose individual financial transactions, donor identities, or personal financial information.
 
-### 6.4. Expense Data
-
-Expense information is entered manually by authorized staff members.
-
-The module supports recording and managing expenses for financial reporting purposes.
-
-### 6.5. Public and Restricted Financial Reports
-
-Financial reports can be:
-
-- Public.
-- Restricted to selected audiences.
-
-For restricted reports, authorized staff members can select:
-
-- All registered users.
-- Users with a specific public role.
-- Specific organizations.
-- All organizations.
-
-### 6.6. Financial Privacy
-
-Public financial reports must present aggregated financial information.
-
-They must not expose:
-
-- Individual financial transactions.
-- Donor identities.
-- Personal financial information.
-
-### 6.7. Export
+### 6.6. Export
 
 Authorized staff members can export financial reports to Excel.
 
@@ -279,63 +183,20 @@ Authorized staff members can export financial reports to Excel.
 
 Performance reports present the activities, progress, and outcomes of BaHam's projects and initiatives.
 
-They provide an overview of the organization's performance and help communicate its activities to relevant audiences.
+### 7.2. Data Sources
 
-### 7.2. Report Information
+- **Automatically Retrieved Data:** Quantitative indicators already recorded in other modules (e.g., completed activities, non-financial contributions).
+- **Manually Entered Information:** Written explanations, descriptions, and indicators not maintained in other modules.
 
-Performance reports can include:
+### 7.3. Public and Restricted Performance Reports
 
-- Project and activity descriptions.
-- Quantitative performance indicators.
-- Activity outcomes.
-- Written explanations.
-- Information about supported individuals and families, where relevant.
+Can be public or restricted to: all registered users, users with a specific public role, specific organizations, or all organizations.
 
-### 7.3. Data Sources
-
-Performance reports can combine two types of information:
-
-**Automatically Retrieved Data**
-
-Quantitative information already recorded in other modules can be retrieved and used in performance reports.
-
-Examples include:
-
-- Completed activities.
-- Completed non-financial contributions.
-- Other relevant module-specific performance indicators.
-
-The original data remains managed by its respective module.
-
-**Manually Entered Information**
-
-Authorized staff members can provide additional written explanations, descriptions, and details about project activities and outcomes.
-
-Manual entry can also be used for indicators that are not available in other modules.
-
-The module must avoid duplicating primary information already maintained by other modules.
-
-### 7.4. Public and Restricted Performance Reports
-
-Performance reports can be:
-
-- Public.
-- Restricted to selected audiences.
-
-For restricted reports, authorized staff members can select:
-
-- All registered users.
-- Users with a specific public role.
-- Specific organizations.
-- All organizations.
-
-### 7.5. Beneficiary Privacy
+### 7.4. Beneficiary Privacy
 
 Information about supported individuals and families must be presented only in aggregated and non-identifying form.
 
-No personal or identifying information about beneficiary families may be exposed in public or restricted performance reports.
-
-### 7.6. Export
+### 7.5. Export
 
 Authorized staff members can export performance reports to Excel.
 
@@ -343,189 +204,55 @@ Authorized staff members can export performance reports to Excel.
 
 ## 8. Statistical Boxes on the Public Website
 
-The module provides statistical boxes on the public website to display important numerical information about BaHam's activities and platform.
-
-There are two types of statistical boxes.
-
 ### 8.1. Manually Managed Statistical Boxes
 
-Authorized staff members can create and manage manual statistical boxes.
-
-Each box includes:
-
-- Title.
-- Numerical value.
-
-Staff members can:
-
-- Create statistical boxes.
-- Edit their titles and values.
-- Delete statistical boxes.
-- Change their display order.
-
-There is no predefined limit on the number of manual statistical boxes.
-
-Only the latest value is maintained and displayed. Historical values, dates, and statistical trends are not required for these boxes.
+Authorized staff can create, edit, delete, and reorder manual statistical boxes (title + numerical value). Only the latest value is maintained.
 
 ### 8.2. Automatically Generated Statistical Boxes
 
-Automatically generated boxes retrieve predefined statistics from their respective modules.
+Retrieve predefined platform-wide indicators from their authoritative source modules. Staff can toggle visibility and change display order, but cannot manually edit values.
 
-Examples include:
+### 8.3. Module Boundaries
 
-- Number of registered users.
-- Number of users registered for Smart Charity.
-- Other predefined platform-wide indicators.
-
-Rules:
-
-- The indicators are predefined during development.
-- Authorized staff members cannot manually change their values.
-- Staff members can enable or disable their visibility on the public website.
-- The displayed values are retrieved from their original data sources.
-
-### 8.3. Display Order
-
-Authorized staff members can change the order of statistical boxes displayed on the public website.
-
-### 8.4. Module Boundaries
-
-Statistics and activity reports specifically belonging to the Cooperative module remain managed and published within that module.
-
-The Reports and Transparency module does not independently create or manage duplicate versions of Cooperative statistics or activity reports.
-
-However, relevant information from other modules may be retrieved and aggregated when preparing organization-wide reports or platform-wide statistics.
+Cooperative-specific statistics and activity reports remain owned and published within the Cooperative module.
 
 ---
 
 ## 9. Targeted Report Notifications
 
-The module supports notifications for reports published for specific audiences.
-
-### 9.1. Notification Channels
-
-Authorized staff members can select one or more of the following channels:
-
-- In-app notifications.
-- SMS.
-- Email.
-
-All three channels are included in the initial release.
-
-### 9.2. Recipient Selection
-
-Authorized staff members can select the intended recipients based on:
-
-- All registered users.
-- Specific public roles.
-- Specific organizations.
-- All organizations.
-
-### 9.3. Report Access
-
-- Reports are accessible through a dedicated reports section in the user's dashboard.
-- Users can access only reports for which they are authorized recipients.
-- Public reports remain accessible to everyone.
-
-### 9.4. Organization-Specific Access
-
-When a report is targeted at a specific organization:
-
-- Only the organization's currently active representative can access it.
-- The report is displayed in the representative's dedicated dashboard section.
-- Other organizations and users cannot access it.
-- When the organization's representative changes, access is transferred to the new active representative.
-- The former representative loses access to organization-specific reports.
-
-Access control must be enforced by the backend, not merely by hiding information in the frontend.
+- **Channels:** In-app, SMS, and Email.
+- **Recipients:** All registered users, specific public roles, specific organizations, or all organizations.
+- **Organization-Specific Access:** Accessible only to the currently active representative; access transfers upon approved representative change. Enforced on the backend.
 
 ---
 
 ## 10. Content Management Rules
 
-The following rules apply to announcements and reports:
-
-- Authorized staff members can edit existing content.
-- Authorized staff members can delete existing content.
-- Announcements and reports are published immediately after creation.
-- No separate approval process is required.
-- No scheduled publication is supported.
-- There is no separate archive feature.
-- There is no separate unpublish or deactivate feature.
-- No historical statistical value tracking is required for manually managed statistical boxes.
-- Search and filtering capabilities are not included in the initial release.
+- Immediate publication on creation.
+- No separate approval workflow, scheduled publication, archive/unpublish feature, historical value tracking for manual stat boxes, or search/filtering in the initial release.
 
 ---
 
 ## 11. Module Boundaries and Responsibilities
 
-The Reports and Transparency module depends on information maintained by other modules.
-
-Each module remains responsible for managing its own primary data.
-
-### 11.1. Donations Module
-
-- Owns financial contribution and payment records.
-- Provides financial contribution data to Reports and Transparency.
-- Does not transfer ownership of financial transactions to this module.
-
-### 11.2. Cooperative Module
-
-- Owns cooperative-specific statistics.
-- Owns cooperative activity reports.
-- Manages and publishes its own statistics and reports.
-- Can provide relevant data for organization-wide aggregated reporting when necessary.
-
-Reports and Transparency must not duplicate the management of Cooperative's own reports and statistics.
-
-### 11.3. Smart Charity Module
-
-- Owns non-financial contribution offers and their statuses.
-- Provides relevant activity data for performance reporting.
-
-### 11.4. Charity Ecosystem Module
-
-- Owns organization profiles and their information.
-- Provides organization-related information when required for reports and audience selection.
-
-### 11.5. Accounts Module
-
-- Owns user accounts and public roles.
-- Provides user and role information for audience selection and access control.
-- Provides the relationship between organization representatives and their organizations.
-
-### 11.6. Notification Services
-
-The Reports and Transparency module defines:
-
-- Notification recipients.
-- Notification content.
-- Notification channels.
-
-The actual delivery of notifications through in-app, SMS, and email is handled through the platform's notification infrastructure or integrated services.
+- **Donations:** Single source of truth for all financial contributions (online and off-platform) and donation-related expenses.
+- **Cooperative:** Owns cooperative-specific statistics and activity reports.
+- **Smart Charity:** Owns non-financial contribution offers and statuses.
+- **Charity Ecosystem:** Owns organization profiles and active representative relationships.
+- **Accounts:** Owns user accounts, identity, and public roles.
+- **Notification Services:** Shared infrastructure handles actual delivery across in-app, SMS, and email.
 
 ---
 
 ## 12. Access Control and Privacy
 
-The module must enforce access control for all reports and announcements.
-
-Key requirements:
-
-- Public content is accessible without authentication.
-- Restricted content is accessible only to authorized recipients.
-- Organization-specific reports are accessible only to the active representative of the relevant organization.
-- Access permissions must be checked on the backend.
-- Users must not be able to access restricted content by manipulating frontend requests or URLs.
-- Financial reports must not expose individual donor identities or private transaction information.
-- Beneficiary information must remain aggregated and non-identifying.
-- Staff operations must be limited according to assigned permissions.
+- Public content requires no authentication.
+- Restricted and organization-specific content is enforced on the backend.
+- Public reports must never expose donor identities, individual transactions, or beneficiary personal data.
 
 ---
 
 ## 13. Initial Release Scope
-
-The initial release includes:
 
 | Feature | Initial Release |
 |---|---|
@@ -538,9 +265,9 @@ The initial release includes:
 | Dynamic categories | Yes |
 | Public financial reports | Yes |
 | Restricted financial reports | Yes |
-| Automatic contribution data retrieval | Yes |
-| Manual entry of off-platform contributions | Yes |
-| Manual expense entry | Yes |
+| Automatic contribution and expense data retrieval from Donations | Yes |
+| Manual entry of off-platform contributions in Reports | No (managed in Donations) |
+| Manual expense entry in Reports | No (managed in Donations) |
 | Public performance reports | Yes |
 | Restricted performance reports | Yes |
 | Automatic performance data retrieval | Yes |
@@ -559,31 +286,6 @@ The initial release includes:
 
 ---
 
-## 14. Future Technical Design Considerations
+## 14. Current Status
 
-The following matters will be addressed during technical design:
-
-- Database models for announcements, reports, categories, and statistical boxes.
-- Integration with Donations and other modules.
-- Reliable aggregation of data from multiple modules.
-- Prevention of duplicate financial contribution calculations.
-- Role-based and organization-based access control.
-- Integration with SMS and email providers.
-- In-app notification infrastructure.
-- Excel export implementation.
-- Backend validation and privacy enforcement.
-- Efficient retrieval and display of public statistics.
-
-These considerations do not represent finalized technical implementation decisions.
-
----
-
-## 15. Current Status
-
-The Reports and Transparency module requirements have been reviewed and revised.
-
-The module is responsible for organization-wide announcements, financial reports, performance reports, and platform-wide statistics.
-
-It relies on other modules as the authoritative sources of their respective data and avoids duplicating their responsibilities.
-
-The detailed technical design and implementation will be addressed in later project phases.
+Aligned with `docs/03-cross-module-analysis.md` and `docs/backend/reports-design.md`.
