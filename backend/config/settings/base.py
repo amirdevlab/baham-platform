@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     # Local apps
     "common.apps.CommonConfig",
     "apps.accounts.apps.AccountsConfig",
+    "apps.donations.apps.DonationsConfig",
 ]
 
 MIDDLEWARE = [
