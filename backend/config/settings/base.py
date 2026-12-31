@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "common.apps.CommonConfig",
     "apps.accounts.apps.AccountsConfig",
     "apps.donations.apps.DonationsConfig",
+    "apps.smart_charity.apps.SmartCharityConfig",
 ]
 
 MIDDLEWARE = [
