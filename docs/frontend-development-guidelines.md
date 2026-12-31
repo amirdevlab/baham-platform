@@ -1,7 +1,7 @@
 # Frontend Development Guidelines
 ## BaHam Charity Platform
 
-**Document Status:** Initial Draft — Owner Review  
+**Document Status:** Updated — Ready for Parallel Development  
 **Project:** BaHam Charity Platform  
 **Frontend Framework:** Next.js + React + TypeScript  
 **Architecture:** Modular Feature-Based Frontend (Monorepo)  
@@ -77,7 +77,7 @@ frontend/
 │   │   └── layout/               # Header, Footer, Sidebar, Navigation
 │   │
 │   ├── lib/
-│   │   ├── api-client.ts         # Centralized HTTP client (cookies, CSRF, refresh, errors)
+│   │   ├── api-client.ts         # Centralized HTTP client (Bearer JWT, refresh rotation, errors)
 │   │   ├── auth.ts               # Auth helpers & session context
 │   │   ├── formatters.ts         # IRR currency, Persian digits, Jalali dates
 │   │   └── env.ts                # Validated environment variables
