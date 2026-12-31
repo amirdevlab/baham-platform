@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.db import models
+from django.utils import timezone
 
 from common.models import TimeStampedUUIDModel
 from .managers import UserManager
@@ -69,3 +70,25 @@ class UserRole(TimeStampedUUIDModel):
 
     def __str__(self) -> str:
         return f"{self.user} -> {self.role.code}"
+
+
+class OTPCode(TimeStampedUUIDModel):
+    phone_number = models.CharField(max_length=20, db_index=True)
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField(db_index=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    is_used = models.BooleanField(default=False, db_index=True)
+
+    class Meta:
+        db_table = "accounts_otp_codes"
+        ordering = ("-created_at",)
+        indexes = [
+            models.Index(fields=["phone_number", "is_used", "expires_at"]),
+        ]
+
+    @property
+    def is_expired(self) -> bool:
+        return timezone.now() >= self.expires_at
+
+    def __str__(self) -> str:
+        return f"OTP({self.phone_number}, used={self.is_used})"
