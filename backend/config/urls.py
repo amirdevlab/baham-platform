@@ -16,4 +16,5 @@ urlpatterns = [
     path("api/v1/cooperative/", include("apps.cooperative.urls")),
     path("api/v1/charity-ecosystem/", include("apps.charity_ecosystem.urls")),
     path("api/v1/knowledge/", include("apps.knowledge.urls")),
+    path("api/v1/reports/", include("apps.reports.urls")),
 ]

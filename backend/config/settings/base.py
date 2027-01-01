@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "apps.cooperative.apps.CooperativeConfig",
     "apps.charity_ecosystem.apps.CharityEcosystemConfig",
     "apps.knowledge.apps.KnowledgeConfig",
+    "apps.reports.apps.ReportsConfig",
 ]
 
 MIDDLEWARE = [
