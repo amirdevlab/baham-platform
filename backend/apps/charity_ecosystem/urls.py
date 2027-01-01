@@ -1,0 +1,176 @@
+from django.urls import path
+
+from apps.charity_ecosystem.views import (
+    PublicActivityCategoryListView,
+    PublicGeographicAreaListView,
+    PublicOrganizationDetailView,
+    PublicOrganizationListView,
+    RepChangeRequestListCreateView,
+    RepCorrectionHistoryView,
+    RepCorrectionSubmitView,
+    RepOrganizationView,
+    RepRegistrationHistoryView,
+    RepRegistrationResponseView,
+    RepRegistrationSubmitView,
+    StaffActivityCategoryDeactivateView,
+    StaffActivityCategoryListCreateView,
+    StaffCorrectionApproveView,
+    StaffCorrectionListView,
+    StaffCorrectionRejectView,
+    StaffGeographicAreaDeactivateView,
+    StaffGeographicAreaListCreateView,
+    StaffOrganizationArchiveView,
+    StaffOrganizationDeactivateView,
+    StaffOrganizationHistoryView,
+    StaffOrganizationListView,
+    StaffOrganizationReactivateView,
+    StaffRegistrationApproveView,
+    StaffRegistrationListView,
+    StaffRegistrationRejectView,
+    StaffRegistrationRequestInfoView,
+    StaffRepChangeApproveView,
+    StaffRepChangeListView,
+    StaffRepChangeRejectView,
+)
+
+app_name = "charity_ecosystem"
+
+urlpatterns = [
+    # Public
+    path("organizations/", PublicOrganizationListView.as_view(), name="public-organizations"),
+    path(
+        "organizations/<uuid:organization_id>/",
+        PublicOrganizationDetailView.as_view(),
+        name="public-organization-detail",
+    ),
+    path(
+        "activity-categories/",
+        PublicActivityCategoryListView.as_view(),
+        name="public-activity-categories",
+    ),
+    path(
+        "geographic-areas/",
+        PublicGeographicAreaListView.as_view(),
+        name="public-geographic-areas",
+    ),
+    # Representative
+    path(
+        "representative/registrations/",
+        RepRegistrationSubmitView.as_view(),
+        name="rep-registration-submit",
+    ),
+    path(
+        "representative/registrations/history/",
+        RepRegistrationHistoryView.as_view(),
+        name="rep-registration-history",
+    ),
+    path(
+        "representative/registrations/<uuid:request_id>/response/",
+        RepRegistrationResponseView.as_view(),
+        name="rep-registration-response",
+    ),
+    path(
+        "representative/organization/",
+        RepOrganizationView.as_view(),
+        name="rep-organization",
+    ),
+    path(
+        "representative/corrections/",
+        RepCorrectionSubmitView.as_view(),
+        name="rep-correction-submit",
+    ),
+    path(
+        "representative/corrections/history/",
+        RepCorrectionHistoryView.as_view(),
+        name="rep-correction-history",
+    ),
+    path(
+        "representative/change-requests/",
+        RepChangeRequestListCreateView.as_view(),
+        name="rep-change-requests",
+    ),
+    # Staff
+    path("staff/registrations/", StaffRegistrationListView.as_view(), name="staff-registrations"),
+    path(
+        "staff/registrations/<uuid:request_id>/approve/",
+        StaffRegistrationApproveView.as_view(),
+        name="staff-registration-approve",
+    ),
+    path(
+        "staff/registrations/<uuid:request_id>/reject/",
+        StaffRegistrationRejectView.as_view(),
+        name="staff-registration-reject",
+    ),
+    path(
+        "staff/registrations/<uuid:request_id>/request-information/",
+        StaffRegistrationRequestInfoView.as_view(),
+        name="staff-registration-request-info",
+    ),
+    path("staff/corrections/", StaffCorrectionListView.as_view(), name="staff-corrections"),
+    path(
+        "staff/corrections/<uuid:request_id>/approve/",
+        StaffCorrectionApproveView.as_view(),
+        name="staff-correction-approve",
+    ),
+    path(
+        "staff/corrections/<uuid:request_id>/reject/",
+        StaffCorrectionRejectView.as_view(),
+        name="staff-correction-reject",
+    ),
+    path(
+        "staff/representative-changes/",
+        StaffRepChangeListView.as_view(),
+        name="staff-rep-changes",
+    ),
+    path(
+        "staff/representative-changes/<uuid:request_id>/approve/",
+        StaffRepChangeApproveView.as_view(),
+        name="staff-rep-change-approve",
+    ),
+    path(
+        "staff/representative-changes/<uuid:request_id>/reject/",
+        StaffRepChangeRejectView.as_view(),
+        name="staff-rep-change-reject",
+    ),
+    path("staff/organizations/", StaffOrganizationListView.as_view(), name="staff-organizations"),
+    path(
+        "staff/organizations/<uuid:organization_id>/deactivate/",
+        StaffOrganizationDeactivateView.as_view(),
+        name="staff-organization-deactivate",
+    ),
+    path(
+        "staff/organizations/<uuid:organization_id>/reactivate/",
+        StaffOrganizationReactivateView.as_view(),
+        name="staff-organization-reactivate",
+    ),
+    path(
+        "staff/organizations/<uuid:organization_id>/archive/",
+        StaffOrganizationArchiveView.as_view(),
+        name="staff-organization-archive",
+    ),
+    path(
+        "staff/organizations/<uuid:organization_id>/history/",
+        StaffOrganizationHistoryView.as_view(),
+        name="staff-organization-history",
+    ),
+    path(
+        "staff/activity-categories/",
+        StaffActivityCategoryListCreateView.as_view(),
+        name="staff-activity-categories",
+    ),
+    path(
+        "staff/activity-categories/<uuid:category_id>/deactivate/",
+        StaffActivityCategoryDeactivateView.as_view(),
+        name="staff-activity-category-deactivate",
+    ),
+    path(
+        "staff/geographic-areas/",
+        StaffGeographicAreaListCreateView.as_view(),
+        name="staff-geographic-areas",
+    ),
+    path(
+        "staff/geographic-areas/<uuid:area_id>/deactivate/",
+        StaffGeographicAreaDeactivateView.as_view(),
+        name="staff-geographic-area-deactivate",
+    ),
+]
