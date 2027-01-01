@@ -1,124 +1,88 @@
-# BaHam Charity Platform — UI/UX & Design System Specification
+# BaHam Charity Platform — Design System & UI Specification
 
-**Document Status:** Active Design Standard (Aligned with Software Engineering Course Principles)  
-**Target Stack:** Next.js (App Router) + React + TypeScript + Tailwind CSS  
+**Document Status:** Active Engineering Standard  
+**Target Stack:** Next.js (App Router) + React + TypeScript + Tailwind CSS v4  
 **Direction & Locale:** RTL (`dir="rtl"`), Persian (`lang="fa"`), Jalali Calendar, IRR/Toman Currency  
-**Reference:** Course Modules 6–14 (UI/UX Fundamentals, Layouts, Colors, Typography, Design Systems & Wireframing)
+**Prototyping Approach:** Code-First High-Fidelity (`globals.css` + `src/components/ui/` as the single source of truth)
 
 ---
 
-## 1. Mission Statement (بیانیه مأموریت)
+## 1. Visual Style & Layout Philosophy
 
-> پلتفرم «باهم» یک سامانه شفاف، قابل اعتماد و کاربرپسند در حوزه نیکوکاری و تعاون است که خیرین، داوطلبان و سازمان‌های خیریه را به هم متصل می‌کند و امکان مشارکت مالی و غیرمالی، اشتراک دانش و مشاهده‌ی گزارش‌های شفافیت مالی و عملکردی را به‌صورت یکپارچه و مبتنی بر تجربه کاربری ساده فراهم می‌سازد.
-
----
-
-## 2. User Personas (پرسونای کاربران اصلی)
-
-| Persona | Primary Goal | Main Pain Points | Key Modules Used |
-|---|---|---|---|
-| **خیر (Donor)** | اطمینان از محل هزینه کرد کمک‌ها و پرداخت سریع | عدم شفافیت مالی، پیچیدگی فرم‌های پرداخت | `donations`, `reports`, `cooperative` |
-| **داوطلب / نویسنده تجربه** | ثبت مهارت‌ها، کمک غیرمالی و اشتراک تجربیات | نبود بستر متمرکز و فرآیند طولانی بررسی محتوا | `smart-charity`, `knowledge`, `accounts` |
-| **نماینده سازمان خیریه** | مدیریت پروفایل سازمان و دریافت اطلاعیه‌های هدفمند | دسترسی پراکنده به نامه‌ها و گزارش‌های سازمانی | `charity-ecosystem`, `reports` |
-| **کارشناس / مدیر (Staff)** | بررسی و تأیید محتوا، انتشار گزارش‌های شفافیت و مدیریت آمار | نیاز به داشبورد عملیاتی دقیق و دسترسی‌های تفکیک‌شده | `(staff)` across all modules |
+- **Style:** Modern Design (flat surfaces with subtle Z-axis elevation via soft shadows).
+- **Avoid:** Pure black (`#000000`) for text or heavy drop shadows, skeumorphic ornamentation, and low-contrast neumorphic buttons.
+- **Navigation Density:** Keep top-level navigation links and dashboard tabs concise (5–7 primary items).
+- **Content Scanning:**
+  - Use clear visual hierarchy and a single primary CTA color per view.
+  - Group related form fields, stats, and cards consistently using spacing rather than heavy borders.
 
 ---
 
-## 3. Golden Paths & Information Architecture (مسیرهای طلایی کاربر)
+## 2. Grid System & Spacing Rules
 
-ساختار صفحات در Next.js App Router به ۴ گروه اصلی تقسیم می‌شود:
-
-- **`(public)`:** صفحات عمومی (خانه، تعاونی، خیریه‌ها، دانش، گزارش‌های شفافیت و اطلاعیه‌های عمومی) — مبتنی بر Server Components برای سئو.
-- **`(auth)`:** ورود، ثبت‌نام، تأیید شماره موبایل (OTP) و بازیابی رمز عبور.
-- **`(dashboard)`:** داشبورد یکپارچه کاربر (تاریخچه کمک‌ها، بوک‌مارک‌های دانش، اطلاعیه‌های هدفمند، پروفایل سازمان).
-- **`(staff)`:** پنل عملیاتی ادمین و کارشناسان (صف بررسی محتوا، انتشار گزارش و آمار، مدیریت سازمان‌ها).
-
-**نمونه مسیرهای طلایی (Golden Paths):**
-1. **مشاهده شفافیت ← مشارکت مالی:** `Home` → `Reports / Statistics` → `Donations` → `Payment Result`.
-2. **دریافت اطلاعیه هدفمند سازمانی:** `Auth (Login)` → `Dashboard` → `My Announcements` → `Mark as Read`.
-3. **اشتراک تجربه در ماژول دانش:** `Auth` → `Dashboard` → `My Content (Create)` → `Pending Review` → `Published`.
+- **8-Point Spacing Scale:** Use Tailwind spacing multiples of `8px` (`2` = `8px`, `4` = `16px`, `6` = `24px`, `8` = `32px`) for padding, margins, and gaps.
+- **12-Column Grid:** Use a 12-column responsive grid on desktop layouts for cards, dashboards, and statistical boxes.
+- **Reading Width:** Constrain long-form text blocks (knowledge articles, report descriptions, announcements) to max 8 columns (`max-w-prose` / ~65 characters per line).
+- **Mobile-First:** Build and verify layouts starting from mobile viewports, scaling up cleanly to tablet and desktop.
 
 ---
 
-## 4. Design Style (سبک طراحی)
+## 3. Color System (60-30-10 Ratio)
 
-- **سبک انتخابی:** **Modern Design** (ترکیب متعادل Flat و Material Design).
-- **دلیل انتخاب:**
-  - پرهیز از شلوغی بصری و پیچیدگی پیاده‌سازی **Skeuomorphism**.
-  - پرهیز از ضعف کنتراست و نامفهوم بودن دکمه‌ها در **Neumorphism**.
-  - استفاده از لایه‌بندی نرم روی محور Z (سایه‌های بسیار ملایم) برای ایجاد سلسله‌مراتب بصری شفاف و ایجاد حس اعتماد.
-
----
-
-## 5. Grid System, Spacing & Scanning Patterns (گرید و فاصله‌گذاری)
-
-- **سیستم گرید ۸ نقطه‌ای (8-Point Grid):** تمام `padding`، `margin` و `gap`ها مضرب `8px` هستند (در Tailwind کلاس‌های مضرب ۲: `p-2`=`8px`، `p-4`=`16px`، `p-6`=`24px`، `p-8`=`32px`).
-- **گرید ۱۲ ستونه (12-Column Fluid Grid):** در دسکتاپ برای چیدمان کارت‌ها، داشبوردها و باکس‌های آماری.
-- **محدودیت عرض متن (Line Length):** در صفحات متنی (مقالات دانش و شرح گزارش‌ها) عرض بلوک متن اصلی نباید از **۸ ستون** (یا `max-w-prose` / ~۶۵ کاراکتر) بیشتر شود.
-- **الگوهای اسکن چشم کاربر:**
-  - **Z-Pattern:** در صفحه اصلی (Hero Section + باکس‌های آماری شفافیت + دکمه‌های CTA).
-  - **F-Pattern:** در لیست اطلاعیه‌ها، مقالات دانش و جداول گزارش‌های مالی.
-
----
-
-## 6. Color System & 60-30-10 Rule (پالت رنگ و دسترس‌پذیری)
-
-### 6.1 نسبت توزیع رنگ (Golden Ratio 60/30/10)
-- **۶۰٪ خنثی و پس‌زمینه (Whitespace):** سفید و خاکستری بسیار روشن برای تنفس بصری و خوانایی بالا.
-- **۳۰٪ رنگ اصلی برند (Primary):** آبیِ متمایل به نفتی (نماد اعتماد، شفافیت مالی و حرفه‌ای‌بودن).
-- **۱۰٪ رنگ تاکیدی (Accent / CTA):** سبزِ آرام یا فیروزه‌ای (نماد رشد، پایداری و کار خیر) برای دکمه‌های اصلی با تکیه بر **Von Restorff Isolation Effect**.
-
-### 6.2 Design Tokens (مقادیر رنگ)
+- **60% Neutral Canvas:** Light background and white surfaces for breathing room and readability.
+- **30% Primary Brand:** Deep blue tones for navigation, active states, links, and primary headings.
+- **10% Accent (CTA):** Calm emerald green reserved strictly for primary actions (e.g., donate, submit, approve).
 
 | Token Name | Hex Value | Usage |
 |---|---|---|
-| `--color-bg-canvas` | `#F8FAFC` | پس‌زمینه اصلی صفحات |
-| `--color-bg-surface` | `#FFFFFF` | پس‌زمینه کارت‌ها، مودال‌ها و فرم‌ها |
-| `--color-border-subtle` | `#E2E8F0` | خطوط جداکننده نرم |
-| `--color-text-primary` | `#1E293B` | متن اصلی (پرهیز از مشکی خالص `#000000`) |
-| `--color-text-secondary` | `#475569` | توضیحات، زیرتیترها و متادیتا |
-| `--color-primary` | `#1D4ED8` | لینک‌ها، تیترهای تاکیدی و المان‌های اصلی برند |
-| `--color-primary-hover` | `#1E40AF` | حالت Hover دکمه‌های اصلی |
-| `--color-accent` | `#059669` | دکمه‌های اقدام اصلی (کمک مالی / مشارکت) |
-| `--color-state-success` | `#16A34A` | وضعیت موفق / تأییدشده |
-| `--color-state-warning` | `#D97706` | وضعیت هشدار / در انتظار بررسی |
-| `--color-state-error` | `#DC2626` | وضعیت خطا / ردشده |
-| `--color-state-neutral` | `#64748B` | وضعیت غیرفعال / خنثی |
+| `--color-canvas` | `#F8FAFC` | Main page background |
+| `--color-surface` | `#FFFFFF` | Cards, modals, tables, form containers |
+| `--color-border-subtle` | `#E2E8F0` | Dividers and subtle card borders |
+| `--color-text-primary` | `#1E293B` | Headings and primary body copy |
+| `--color-text-secondary` | `#475569` | Captions, metadata, helper text |
+| `--color-primary` | `#1D4ED8` | Primary brand elements, active links |
+| `--color-primary-hover` | `#1E40AF` | Hover state for primary elements |
+| `--color-accent` | `#059669` | Primary call-to-action buttons |
+| `--color-success` | `#16A34A` | Approved, completed, positive states |
+| `--color-warning` | `#D97706` | Pending review, warning states |
+| `--color-error` | `#DC2626` | Rejected, failed, validation errors |
+| `--color-neutral` | `#64748B` | Disabled, archived, inactive states |
 
-### 6.3 سایه‌ها و گرادیان‌ها
-- **سایه کارت‌ها:** پرهیز از سایه مشکی خالص و استفاده از سایه بسیار نرم هم‌خانواده با رنگ اصلی (`rgba(30, 41, 59, 0.06)`).
-- **گرادیان دکمه‌های CTA:** در صورت نیاز، گرادیان ملایم دو رنگ با زاویه `45deg` در همان طیف رنگی.
+- **Shadows:** Use soft tinted shadows (e.g., `0 2px 8px rgba(30, 41, 59, 0.06)`) instead of pure black.
+- **Gradients:** Optional subtle two-color diagonal (`45deg`) gradients within the same hue family on hero banners or primary CTAs only.
 
 ---
 
-## 7. Typography (تایپوگرافی)
+## 4. Typography
 
-- **فونت اصلی:** `Vazirmatn` (Sans-Serif فارسی، خوانا در نمایشگرهای دیجیتال با تنوع وزن کامل).
-- **پرهیز از `justify`:** تمامی متون فارسی به‌صورت `text-start` (راست‌چین) تنظیم می‌شوند تا فاصله بین کلمات نامنظم نشود.
-- **حداکثر وزن‌های مجاز:** `400` (Regular)، `500` (Medium)، `700` (Bold).
+- **Primary Typeface:** `Vazirmatn` (Persian sans-serif, loaded via `next/font/local` or `public/fonts/`).
+- **Allowed Weights:** `400` (Regular), `500` (Medium), `700` (Bold).
+- **Alignment:** Use `text-start` (right-aligned in RTL). Avoid `text-justify` on digital content.
 
-| Style Name | Size | Weight | Line Height | Usage |
+| Style | Size | Weight | Line Height | Usage |
 |---|---|---|---|---|
-| `H1` | `2rem` (`32px`) | `700` | `1.3` | تیتر اصلی صفحه |
-| `H2` | `1.5rem` (`24px`) | `700` | `1.35` | تیتر بخش‌ها |
-| `H3` | `1.25rem` (`20px`) | `500` | `1.4` | تیتر کارت‌ها |
-| `Body` | `1rem` (`16px`) | `400` | `1.7` | متن اصلی و پاراگراف‌ها |
-| `Label / Button` | `0.875rem` (`14px`) | `500` | `1.5` | برچسب فرم‌ها و دکمه‌ها |
-| `Caption` | `0.75rem` (`12px`) | `400` | `1.5` | تاریخ، متادیتا و یادداشت‌های کوچک |
+| `H1` | `2rem` (`32px`) | `700` | `1.3` | Page titles |
+| `H2` | `1.5rem` (`24px`) | `700` | `1.35` | Section headings |
+| `H3` | `1.25rem` (`20px`) | `500` | `1.4` | Card titles |
+| `Body` | `1rem` (`16px`) | `400` | `1.7` | Paragraphs & main content |
+| `Label / Button` | `0.875rem` (`14px`) | `500` | `1.5` | Form labels, buttons, nav items |
+| `Caption` | `0.75rem` (`12px`) | `400` | `1.5` | Timestamps, badges, footnotes |
 
 ---
 
-## 8. UX Perception Laws Applied (قوانین ادراک بصری و UX)
+## 5. Component Architecture (Atomic Design)
 
-- **Rule of Proximity & Similarity:** کارت‌های آماری، فیلترها و فیلدهای مرتبط در فرم‌ها با فاصله‌گذاری نزدیک و ظاهر یکسان گروه‌بندی می‌شوند.
-- **Hick's Law & Miller's Law:** تعداد گزینه‌های منوی اصلی ناوبری و تب‌های داشبورد بین **۵ تا ۷ مورد** محدود می‌شود تا بار شناختی کاربر کم بماند.
-- **Von Restorff Isolation Effect:** تنها مهم‌ترین اقدام هر صفحه (مثلاً «ثبت کمک مالی» یا «تأیید و انتشار») با رنگ تاکیدی متمایز نمایش داده می‌شود.
-- **Aesthetic Usability Effect:** رعایت دقیق گرید، فونت استاندارد و فضای منفی باعث افزایش اعتماد کاربران به شفافیت مالی پلتفرم می‌شود.
-- **Atomic Design:** ساخت کامپوننت‌های پایه (`Button`, `Input`, `Badge`, `Card`, `Modal`, `Table`) بر اساس Design Tokenها قبل از ترکیب آن‌ها در صفحات.
+Build reusable primitives inside `src/components/ui/` driven exclusively by Design Tokens:
+
+- **Atoms:** `Button`, `Input`, `Textarea`, `Select`, `Badge`, `Spinner`, `Skeleton`
+- **Molecules:** `FormField`, `StatBox`, `SearchBar`, `Pagination`, `Toast`, `EmptyState`
+- **Organisms:** `Navbar`, `Footer`, `Sidebar`, `DataTable`, `Modal`, `ConfirmDialog`
+
+Every interactive component must handle: `default`, `hover`, `focus-visible`, `disabled`, and `loading` states cleanly in RTL.
 
 ---
 
-## 9. Ready-to-Use Tailwind v4 / CSS Tokens (`globals.css`)
+## 6. Tailwind v4 / CSS Tokens (`src/app/globals.css`)
 
 ```css
 @import "tailwindcss";
@@ -149,17 +113,3 @@ html {
   color: var(--color-text-primary);
 }
 ```
-
----
-
-## 10. Traceability Matrix (جدول انطباق با سرفصل‌های درس برای گزارش)
-
-| Course Principle / Module | How It Is Applied in BaHam Frontend |
-|---|---|
-| **Module 6 — Perception & UX Laws** | Hick's/Miller's Law in navigation (5–7 items), Proximity/Similarity in cards, Von Restorff on CTA buttons |
-| **Module 7 — 8-Point & 12-Col Grid** | Tailwind spacing scale (multiples of `8px`), 12-column desktop layout, max 8-column reading width |
-| **Module 8 — Color Psychology & WCAG** | 60-30-10 rule, Blue/Green trust palette, `#1E293B` instead of `#000000`, semantic system states |
-| **Module 9 — Typography** | Single Persian sans-serif (`Vazirmatn`), 3 weights, fixed size scale, `text-start` instead of `justify` |
-| **Module 10 — Design Styles** | Modern Design (balanced Flat + subtle Z-axis Material elevation) |
-| **Module 11 — Design Systems** | Centralized Design Tokens (`globals.css`), Atomic Design reusable UI primitives in `components/ui/` |
-| **Module 13 — Research & Wireframing** | Mission Statement, 4 User Personas, Golden Paths, Mobile-First responsive layout |
